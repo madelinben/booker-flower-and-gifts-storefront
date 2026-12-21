@@ -10,8 +10,6 @@ export interface ServerEnvironment {
   /** Always treated as admin so a fresh database can sign in and add real staff. */
   BOOTSTRAP_ADMIN_EMAIL?: string;
   GOOGLE_MAPS_API_KEY?: string;
-  STRIPE_SECRET_KEY?: string;
-  STRIPE_WEBHOOK_SECRET?: string;
   RESEND_API_KEY?: string;
   NOTIFICATION_FROM_EMAIL?: string;
   STAFF_NOTIFICATION_EMAIL?: string;

@@ -17,7 +17,7 @@ Alias `~/` → `src/`.
 | `src/data/` | `<Entity>/*-dal.ts` (D1 queries) and `*-actions.ts` (server functions) |
 | `src/domain/` | Business rules and pure logic — no I/O |
 | `src/services/` | Environment, auth, payments, maps, notifications |
-| `src/stores/` | Client stores (Nano Stores) |
+| `src/demo/` | Demo-build stand-ins for `data/` actions and the in-browser fleet planner (`VITE_DEMO=1` only) |
 | `src/utilities/` | Shared pure helpers |
 | `tests/` | Vitest: pure domain tests and D1 integration tests (`getPlatformProxy`, throwaway state) |
 | `migrations/` | D1 SQL, applied in filename order |

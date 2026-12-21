@@ -1,8 +1,9 @@
 import type { OrderDetail, OrderSummary } from '~/data/Order/order-dal';
 import type { CsvOrder } from '~/domain/order/csv-orders';
 import { parseOrdersCsv } from '~/domain/order/csv-orders';
+import { buildManualOrder, manualOrderSchema, type ManualOrderInput } from '~/domain/order/manual-order';
 import { summariseDay } from '~/domain/order/order-dashboard';
-import type { OrderStatus } from '~/domain/order/order-status';
+import type { OrderSource, OrderStatus } from '~/domain/order/order-status';
 import { canTransition } from '~/domain/order/order-transitions';
 import { readDemo, updateDemo } from '~/demo/demo-store';
 import { addDaysIso, londonNow } from '~/utilities/london-now';
@@ -22,7 +23,7 @@ export function listDemoOrders(filter: { date?: string; status?: OrderStatus }):
 }
 
 /** Shared by checkout and CSV import: new orders start PAID, without coordinates until the van is loaded. */
-export function addDemoOrders(source: 'stripe' | 'csv', orders: CsvOrder[]): number {
+export function addDemoOrders(source: OrderSource, orders: CsvOrder[]): number {
   return updateDemo((state, takeId) => {
     const fresh = orders.filter((o) => !state.orders.some((x) => x.source === source && x.externalRef === o.externalRef));
     const now = new Date().toISOString();
@@ -72,7 +73,18 @@ export const fetchDashboard = async () => {
   return {
     today: summariseDay(state.orders, today),
     tomorrow: summariseDay(state.orders, tomorrow),
-    routesToday: state.routes.filter((r) => r.summary.routeDate === today).length,
+    routesToday: state.routes.filter((r) => r.routeDate === today).length,
     failed: listDemoOrders({ status: 'FAILED' }),
   };
+};
+
+export const createOrder = async ({ data }: { data: ManualOrderInput }) => {
+  const parsed = manualOrderSchema.safeParse(data);
+  if (!parsed.success) return { error: 'Please check the order details.' } as const;
+  const prices = new Map(readDemo().products.filter((p) => p.published).flatMap((p) => p.variants.map((v) => [v.id, { productName: p.name, label: v.label, pricePence: v.pricePence }] as const)));
+  const reference = `TEST-MAN-${updateDemo((_, takeId) => takeId())}`;
+  const built = buildManualOrder(parsed.data, prices, reference, londonNow());
+  if ('error' in built) return { error: built.error } as const;
+  addDemoOrders('manual', [built.order]);
+  return { reference } as const;
 };

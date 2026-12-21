@@ -20,11 +20,10 @@ services          → utilities
 |-------|------|
 | `src/pages/` | Routes + API routes (thin) |
 | `src/features/` | Visitor jobs, UI |
-| `src/data/<Entity>/{dto,dal}` | Transform, D1 (via `services/db`) and Stripe calls (via the registry) |
-| `src/domain/<entity>/` | Order status rules, basket totals |
+| `src/data/<Entity>/{dto,dal}` | Transform, D1 (via `services/db`) and Google calls (via services) |
+| `src/domain/<entity>/` | Order status rules, route order, day timeline, drivers' hours checks |
 | `src/services/db/` | D1 binding wrapper only |
 | `src/services/integrations/` | Closed operation registry + vendor handlers (`external-integrations.mdc`) |
-| `src/stores/` | Client stores (basket) |
 | `src/utilities/` | Pure helpers |
 
 See `docs/ARCHITECTURE.md`.

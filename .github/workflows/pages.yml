@@ -47,7 +47,7 @@ jobs:
           cd dist/client
           [ -f index.html ] || cp _shell.html index.html
           # GitHub Pages has no rewrites: give every static route its own copy of the app shell.
-          for route in flowers delivery contact cart thanks admin admin/orders admin/import admin/products admin/staff driver; do
+          for route in admin admin/orders admin/customers admin/import admin/products admin/staff admin/fleet driver; do
             mkdir -p "$route" && cp index.html "$route/index.html"
           done
           cp index.html 404.html

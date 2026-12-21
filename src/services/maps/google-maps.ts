@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import type { Point } from '~/domain/route/route-planner';
+import type { Travel } from '~/domain/route/travel-estimate';
 
 /** Geocode a UK address with Google Geocoding; null when Google finds nothing. Throws on HTTP/quota errors. */
 export async function geocode(address: string, apiKey: string): Promise<Point | null> {
@@ -22,17 +24,31 @@ export async function fetchStaticMap(points: Point[], apiKey: string): Promise<R
   return fetch(url);
 }
 
+const matrixEntry = z.object({
+  originIndex: z.number().int().default(0),
+  destinationIndex: z.number().int().default(0),
+  duration: z.string().regex(/^\d+s$/).optional(),
+  distanceMeters: z.number().optional(),
+  condition: z.string().optional(),
+});
+
 /**
- * Google Maps directions deep link for the driver's phone.
- * ponytail: Maps URLs take ~9 waypoints; longer sections link their first 9 stops. Split the section or chunk links if drivers need more.
+ * Road travel matrix from Google Routes `computeRouteMatrix` (successor to the Distance Matrix API).
+ * Billed per element (origins x destinations), so callers cap the size. Unreachable pairs come back as null.
  */
-export function directionsUrl(origin: Point, stops: Point[], destination: Point): string {
-  const q = (p: Point) => `${p.lat},${p.lng}`;
-  const url = new URL('https://www.google.com/maps/dir/');
-  url.searchParams.set('api', '1');
-  url.searchParams.set('origin', q(origin));
-  url.searchParams.set('destination', q(destination));
-  if (stops.length) url.searchParams.set('waypoints', stops.slice(0, 9).map(q).join('|'));
-  url.searchParams.set('travelmode', 'driving');
-  return url.toString();
+export async function fetchRouteMatrix(points: Point[], apiKey: string): Promise<(Travel | null)[][]> {
+  const waypoint = (p: Point) => ({ waypoint: { location: { latLng: { latitude: p.lat, longitude: p.lng } } } });
+  const res = await fetch('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': 'originIndex,destinationIndex,duration,distanceMeters,condition' },
+    body: JSON.stringify({ origins: points.map(waypoint), destinations: points.map(waypoint), travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE' }),
+  });
+  if (!res.ok) throw new Error(`Route matrix failed with status ${res.status}.`);
+  const entries = z.array(matrixEntry).parse(await res.json());
+  const matrix: (Travel | null)[][] = points.map(() => points.map(() => null));
+  for (const e of entries) {
+    if (e.condition && e.condition !== 'ROUTE_EXISTS') continue;
+    matrix[e.originIndex][e.destinationIndex] = { seconds: Number((e.duration ?? '0s').slice(0, -1)), metres: e.distanceMeters ?? 0 };
+  }
+  return matrix;
 }

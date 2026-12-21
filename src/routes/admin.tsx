@@ -8,7 +8,7 @@ export const Route = createFileRoute('/admin')({
   component: AdminLayout,
 });
 
-const links = [['/admin', 'Today'], ['/admin/orders', 'Orders'], ['/admin/import', 'Import CSV'], ['/admin/products', 'Products'], ['/admin/staff', 'Staff']] as const;
+const links = [['/admin', 'Today'], ['/admin/orders', 'Orders'], ['/admin/customers', 'Customers'], ['/admin/products', 'Products'], ['/admin/import', 'Import CSV'], ['/admin/fleet', 'Fleet'], ['/admin/staff', 'Staff']] as const;
 
 function AdminLayout() {
   const { staff } = Route.useRouteContext();

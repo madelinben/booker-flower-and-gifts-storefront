@@ -55,29 +55,6 @@ describe('safeNextPath', () => {
   });
 });
 
-import { priceCart } from '~/domain/checkout/price-cart';
-import { signStripePayload, verifyStripeSignature } from '~/services/payments/stripe';
-
-describe('priceCart', () => {
-  const variants = new Map([[1, { id: 1, productName: 'Roses', label: 'Standard', pricePence: 5500 }]]);
-  it('prices from the database and adds the slot fee', () => {
-    expect(priceCart([{ variantId: 1, quantity: 2 }], variants, 'morning')).toMatchObject({ subtotalPence: 11000, deliveryPence: 1250, totalPence: 12250 });
-  });
-  it('rejects unknown variants', () => expect(priceCart([{ variantId: 9, quantity: 1 }], variants, 'standard')).toBeNull());
-});
-
-describe('stripe signature', () => {
-  it('accepts a valid signature and rejects tampering and replays', async () => {
-    const t = 1_800_000_000;
-    const sig = await signStripePayload('whsec_test', t, '{"a":1}');
-    const header = `t=${t},v1=${sig}`;
-    expect(await verifyStripeSignature('{"a":1}', header, 'whsec_test', t + 10)).toBe(true);
-    expect(await verifyStripeSignature('{"a":2}', header, 'whsec_test', t + 10)).toBe(false);
-    expect(await verifyStripeSignature('{"a":1}', header, 'whsec_test', t + 301)).toBe(false);
-    expect(await verifyStripeSignature('{"a":1}', null, 'whsec_test', t)).toBe(false);
-  });
-});
-
 import { assignSections, haversineKm, pathLengthKm, planRoute, splitEvenly } from '~/domain/route/route-planner';
 
 describe('route planner', () => {

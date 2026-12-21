@@ -9,7 +9,7 @@ No abbreviations. No clipped coinages (`needsReack` → `needsReapproval`). Spel
 
 | Kind | Pattern |
 |------|---------|
-| Feature folder | `{entity}-{objective}` (`product-browse`, `order-checkout`, `faq-browse`) |
+| Feature folder | `{entity}-{objective}` (`route-planner`, `order-entry`, `fleet-manage`) |
 | Browse page component | `{Entity}BrowsePage` |
 | Detail page component | `{Entity}DetailPage` |
 | Server read | `get{Entity}Server` / `get{Entities}Server` |
@@ -20,4 +20,4 @@ No abbreviations. No clipped coinages (`needsReack` → `needsReapproval`). Spel
 
 Canonical nouns: **order**, **product**, **variant**, **route**, **stop**, **section**, **driver**. Glossary: `docs/ARCHITECTURE.md`.
 
-Forbidden: `ProductListPage`, `GetProducts`, verb-leading feature folders (`add-to-basket`, `get-orders`). Use noun-first (`basket-manage`).
+Forbidden: `ProductListPage`, `GetProducts`, verb-leading feature folders (`plan-route`, `get-orders`). Use noun-first (`route-planner`).

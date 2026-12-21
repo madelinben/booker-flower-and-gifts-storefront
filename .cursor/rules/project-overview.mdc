@@ -5,17 +5,18 @@ alwaysApply: true
 
 # booker-flowers-storefront
 
-Storefront, admin dashboard and delivery-driver portal for Booker Flowers & Gifts, an award-winning independent florist in Allerton, Liverpool that delivers with its own vans. Three sides in one TanStack Start app on Cloudflare Workers:
+Staff-only delivery manager for Booker Flowers & Gifts, an award-winning independent florist in Allerton, Liverpool that delivers with its own vans. No public shop: orders arrive by CSV import (the shop's export) or staff entry. Two sides in one TanStack Start app on Cloudflare Workers; `/` redirects to `/admin`.
 
-- **Storefront** (`/`, `/flowers`, `/product/$slug`, `/cart`): browse, choose delivery date and slot, pay with Stripe.
-- **Admin** (`/admin/*`, role `admin`): orders, CSV order import (test data until the daily fetch exists), products, staff.
-- **Driver portal** (`/driver/*`, role `driver` or `admin`): load the van, plan the shortest route, drag to reorder and split into sections, per-stop delivered/failed with note and photo. Status changes email the customer.
+- **Admin** (`/admin/*`, role `admin`): today's dashboard, orders (filter, status, new order), customers, products, CSV import, fleet (vans, drivers, saved places such as the main office), staff.
+- **Driver** (`/driver/*`, role `driver` or `admin`): day board (orders onto vans, a driver onto each van), route planner (OpenStreetMap map, drag or arrow reorder, lunch and rest breaks that split the day into sub-routes, start/end at the main office or another saved place, UK drivers' hours checks, hand-off to Google Maps, Apple Maps, Waze or any map app), per-stop delivered/failed with note and photo. Status changes email the customer.
+- **Demo build** (`VITE_DEMO=1`, GitHub Pages): the same pages on fake test data kept in the browser. Fleet, day board and route planner are demo-only until vans and places have D1 tables (`docs/ARCHITECTURE.md`).
+- **Next (experimental flag)**: customer portal with delivery updates, live van location and doorstep photo.
 
 Elegant florist look with a ladybird mark: cream, botanical green, blush and rose, brass hairlines, red-spotted awning accent. Lowest practical running cost.
 
 ## Layout and import law
 
-- App root: `src/routes/` (thin TanStack file routes), `src/features/`, `src/components/`, `src/data/`, `src/domain/`, `src/services/`, `src/stores/`, `src/utilities/`. Alias `~/` → `src/`.
+- App root: `src/routes/` (thin TanStack file routes), `src/features/`, `src/components/`, `src/data/`, `src/domain/`, `src/services/`, `src/demo/` (demo build only), `src/utilities/`. Alias `~/` → `src/`.
 - No shared packages, no `packages/*` (single standalone app).
 - Orders, catalogue, staff, routes: Cloudflare D1 (`migrations/`). Delivery photos: R2 bucket `PHOTOS`.
 
@@ -26,15 +27,15 @@ domain → utilities (NOT data, NOT services)
 services → domain types, utilities
 ```
 
-Server code runs only inside `createServerFn` handlers or server routes (`server.handlers`). Every server function and API route starts with `requireStaff(...)` unless it is public storefront data. Route `beforeLoad` guards (`guardRoute`) are UX; `requireStaff` is the security boundary.
+Server code runs only inside `createServerFn` handlers or server routes (`server.handlers`). Every server function and API route starts with `requireStaff(...)`. Route `beforeLoad` guards (`guardRoute`) are UX; `requireStaff` is the security boundary.
 
-Canonical nouns: order, product, variant, basket (UI) / cart (code), route, stop, section, driver. Glossary: `docs/ARCHITECTURE.md`.
+Canonical nouns: order, customer, product, variant, van, driver, place (office, depot, lunch stop), route, stop, break, sub-route. Glossary: `docs/ARCHITECTURE.md`.
 
 ## On-demand rules (read before touching matching paths)
 
 | File | Scope |
 |---|---|
-| `external-integrations.mdc` | Any Stripe / Resend / Google call |
+| `external-integrations.mdc` | Any Resend / Google / map tile call |
 | `database.mdc` | `src/data/**`, `migrations/**` |
 | `theme.mdc` | styles, tokens, motion |
 | `copy.mdc` | UI text |

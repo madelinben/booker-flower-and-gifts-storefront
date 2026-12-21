@@ -10,7 +10,7 @@ const SOURCE = new URL('./src', import.meta.url).pathname;
  * Demo build (GitHub Pages): set DEMO_BASE to the Pages sub-path. It builds a static single-page app and swaps every
  * server data action for its in-browser test-data twin in `src/demo/` (same file name, same exports). See docs/ARCHITECTURE.md.
  */
-const DEMO_ACTIONS = /^~\/data\/\w+\/((?:catalog|order|checkout|route|staff)-actions|fetch-staff)$/;
+const DEMO_ACTIONS = /^~\/data\/\w+\/((?:catalog|order|customer|route|staff)-actions|fetch-staff)$/;
 
 export default defineConfig(({ mode }) => {
   const demoBase = loadEnv(mode, '.', 'DEMO_').DEMO_BASE;

@@ -7,12 +7,6 @@ const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompar
 
 export const fetchCategories = async (): Promise<Category[]> => readDemo().categories;
 
-export const fetchProducts = async ({ data }: { data: { category?: string } }): Promise<Product[]> =>
-  readDemo().products.filter((p) => p.published && (!data.category || p.categorySlug === data.category)).map(toProduct).sort(byName);
-
-export const fetchProduct = async ({ data }: { data: { slug: string } }): Promise<ProductDetail | null> =>
-  readDemo().products.find((p) => p.slug === data.slug && p.published) ?? null;
-
 export const fetchAdminProducts = async (): Promise<Product[]> => readDemo().products.map(toProduct).sort(byName);
 
 export const fetchAdminProduct = async ({ data }: { data: { slug: string } }): Promise<ProductDetail | null> =>
@@ -25,3 +19,6 @@ export const saveAdminProduct = async ({ data }: { data: ProductInput }) =>
     state.products = [...state.products.filter((p) => p.slug !== data.slug), product];
     return { ok: true };
   });
+
+export const fetchOrderableVariants = async () =>
+  readDemo().products.filter((p) => p.published).flatMap((p) => p.variants.map((v) => ({ variantId: v.id, productName: p.name, label: v.label, pricePence: v.pricePence })));

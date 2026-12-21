@@ -17,33 +17,50 @@ export function pathLengthKm(start: Point, stops: Point[], end: Point): number {
 }
 
 /**
- * Order of `stops` indexes for the shortest start -> stops -> end path: nearest-neighbour seed, then 2-opt until no swap helps.
- * ponytail: straight-line distances, heuristic not optimal (fine for a van's few dozen stops). Swap in Google Routes
- * `optimizeWaypointOrder` if road-distance accuracy matters.
+ * Shortest open path over a cost matrix of nodes `[start, ...stops, end]` (any unit: km, seconds).
+ * Returns the stop order as 0-based stop indexes: nearest-neighbour seed, then 2-opt until no swap helps.
+ * ponytail: heuristic, not optimal; fine for a van's few dozen stops.
  */
-export function planRoute(start: Point, stops: Point[], end: Point): number[] {
-  const left = stops.map((_, i) => i);
+export function planByCost(cost: number[][]): number[] {
+  const stops = cost.length - 2;
+  const end = stops + 1;
+  const node = (stop: number) => stop + 1;
+  const left = Array.from({ length: stops }, (_, i) => i);
   const order: number[] = [];
-  let here = start;
+  let here = 0;
   while (left.length) {
     let best = 0;
-    for (let k = 1; k < left.length; k++) if (haversineKm(here, stops[left[k]]) < haversineKm(here, stops[left[best]])) best = k;
+    for (let k = 1; k < left.length; k++) if (cost[here][node(left[k])] < cost[here][node(left[best])]) best = k;
     const [next] = left.splice(best, 1);
     order.push(next);
-    here = stops[next];
+    here = node(next);
   }
-  const d = (order: number[]) => pathLengthKm(start, order.map((i) => stops[i]), end);
+  const length = (o: number[]) => [0, ...o.map(node), end].slice(1).reduce((sum, n, i, all) => sum + cost[i === 0 ? 0 : all[i - 1]][n], 0);
   let improved = true;
   while (improved) {
     improved = false;
     for (let i = 0; i < order.length - 1; i++) {
       for (let j = i + 1; j < order.length; j++) {
         const candidate = [...order.slice(0, i), ...order.slice(i, j + 1).reverse(), ...order.slice(j + 1)];
-        if (d(candidate) < d(order) - 1e-9) { order.splice(0, order.length, ...candidate); improved = true; }
+        if (length(candidate) < length(order) - 1e-9) { order.splice(0, order.length, ...candidate); improved = true; }
       }
     }
   }
   return order;
+}
+
+/** Straight-line cost matrix (km) over `[start, ...stops, end]`. */
+export function straightLineCost(start: Point, stops: Point[], end: Point): number[][] {
+  const nodes = [start, ...stops, end];
+  return nodes.map((a) => nodes.map((b) => haversineKm(a, b)));
+}
+
+/**
+ * Order of `stops` indexes for the shortest start -> stops -> end path by straight-line distance.
+ * Use `planByCost` with a road matrix (Google Routes or `estimateTravel`) when one is available.
+ */
+export function planRoute(start: Point, stops: Point[], end: Point): number[] {
+  return planByCost(straightLineCost(start, stops, end));
 }
 
 export type RouteItem = { type: 'stop'; id: number } | { type: 'break' };

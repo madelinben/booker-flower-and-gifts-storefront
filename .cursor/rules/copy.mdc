@@ -21,7 +21,7 @@ Visitors are runners, not engineers. UI text is product, not debug output. Playf
 ## States name the fix
 
 - errors say what to do next, not only what broke
-- empty states say what will fill them and offer the action (empty basket → link to merchandise)
+- empty states say what will fill them and offer the action (no orders on a van → point to the unassigned list)
 - disabled controls say why, next to the control
 - every list has designed empty, loading, and error copy
 
@@ -30,7 +30,7 @@ Visitors are runners, not engineers. UI text is product, not debug output. Playf
 - second person, active voice, present tense
 - Title Case for headings, buttons, labels; sentence case for body and helper text
 - numerals for counts (`3 items`)
-- specific button labels naming the action (`Pay With Stripe`, not `Continue` / `Submit` / `OK`)
+- specific button labels naming the action (`Start Route`, not `Continue` / `Submit` / `OK`)
 - no `Are you sure?` — state the consequence
 
 ## Characters

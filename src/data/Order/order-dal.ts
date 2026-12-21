@@ -1,17 +1,17 @@
 import type { CsvOrder } from '~/domain/order/csv-orders';
-import type { OrderStatus } from '~/domain/order/order-status';
+import type { OrderSource, OrderStatus } from '~/domain/order/order-status';
 import { canTransition } from '~/domain/order/order-transitions';
 
 export interface OrderLine { productName: string; variant: string; quantity: number; unitPricePence: number }
 export interface OrderSummary {
-  id: number; source: 'stripe' | 'csv'; externalRef: string; status: OrderStatus; customerEmail: string; recipientName: string; recipientPhone: string;
+  id: number; source: OrderSource; externalRef: string; status: OrderStatus; customerEmail: string; recipientName: string; recipientPhone: string;
   addressLine1: string; addressLine2: string; city: string; postcode: string; lat: number | null; lng: number | null;
   deliveryDate: string; slot: 'standard' | 'same_day' | 'morning'; giftMessage: string; totalPence: number; createdAt: string;
 }
 export interface OrderDetail extends OrderSummary { lines: OrderLine[] }
 
 interface OrderRow {
-  id: number; source: 'stripe' | 'csv'; external_ref: string; status: OrderStatus; customer_email: string; recipient_name: string; recipient_phone: string;
+  id: number; source: OrderSource; external_ref: string; status: OrderStatus; customer_email: string; recipient_name: string; recipient_phone: string;
   address_line1: string; address_line2: string; city: string; postcode: string; lat: number | null; lng: number | null;
   delivery_date: string; slot: OrderSummary['slot']; gift_message: string; total_pence: number; created_at: string;
 }
@@ -27,7 +27,7 @@ export const toOrder = (r: OrderRow): OrderSummary => ({
  * Idempotent: re-importing the same (source, external_ref) is a no-op. Lines are attached only to orders that have none yet,
  * so a repeat run cannot double them. Returns how many orders were new.
  */
-export async function insertOrders(db: D1Database, source: 'stripe' | 'csv', orders: CsvOrder[], now = new Date().toISOString()): Promise<number> {
+export async function insertOrders(db: D1Database, source: OrderSource, orders: CsvOrder[], now = new Date().toISOString()): Promise<number> {
   if (orders.length === 0) return 0;
   const statements = orders.flatMap((o) => [
     db

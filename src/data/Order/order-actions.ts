@@ -1,8 +1,10 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { getOrder, insertOrders, listOrders, markDateReady, updateOrderStatus } from '~/data/Order/order-dal';
+import { getVariantPrices } from '~/data/Catalog/catalog-dal';
 import { listRoutes } from '~/data/Route/route-dal';
 import { parseOrdersCsv } from '~/domain/order/csv-orders';
+import { buildManualOrder, manualOrderSchema } from '~/domain/order/manual-order';
 import { summariseDay } from '~/domain/order/order-dashboard';
 import { ORDER_STATUSES } from '~/domain/order/order-status';
 import { requireStaff } from '~/services/auth/current-staff';
@@ -70,3 +72,16 @@ export const fetchDashboard = createServerFn({ method: 'GET' }).handler(async ()
   ]);
   return { today: summariseDay(todayOrders, today), tomorrow: summariseDay(tomorrowOrders, tomorrow), routesToday: routes.length, failed };
 });
+
+/** Staff-entered order (phone, walk-in). Priced from the catalogue; starts PAID like an imported one. */
+export const createOrder = createServerFn({ method: 'POST' })
+  .validator(manualOrderSchema)
+  .handler(async ({ data }) => {
+    await requireStaff('admin');
+    const db = getServerEnvironment().DB;
+    const reference = `MAN-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+    const built = buildManualOrder(data, await getVariantPrices(db, data.lines.map((l) => l.variantId)), reference, londonNow());
+    if ('error' in built) return { error: built.error } as const;
+    await insertOrders(db, 'manual', [built.order]);
+    return { reference } as const;
+  });
