@@ -98,3 +98,6 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing:
   .data-table tbody td { padding: 0.625rem 0.75rem; border-top: 2px solid var(--foreground); }
   .data-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--foreground) 4%, transparent); }
 }
+
+/* Keep the corner TEST DATA badge clear of sticky Back / Next bars. */
+body:has([data-sticky-actions]) .demo-badge { bottom: 6.5rem; }

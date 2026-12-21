@@ -9,7 +9,7 @@ import { assertNever } from '~/utilities/assertNever';
 const TONE: Record<CheckResult, string> = { ok: 'bg-primary text-primary-foreground', defect: 'bg-accent text-white', na: 'bg-foreground text-background' };
 
 /** DVSA daily walkaround check: every item OK (or not fitted), no defects, before Start Route unlocks. */
-export function VehicleCheckPanel({ route, van, onMessage }: { route: DemoRoute; van: Van; onMessage: (m: string) => void }) {
+export function VehicleCheckPanel({ route, van, run }: { route: DemoRoute; van: Van; run: (problem: string | null, success?: string) => void }) {
   const [results, setResults] = useState<Record<string, CheckResult>>(route.vehicleCheck?.results ?? {});
   const [notes, setNotes] = useState(route.vehicleCheck?.notes ?? '');
   const locked = route.status !== 'planned';
@@ -66,7 +66,7 @@ export function VehicleCheckPanel({ route, van, onMessage }: { route: DemoRoute;
           <textarea id="check-notes" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Nil defects" className={FIELD} />
         </label>
         {draft.state === 'defects' && <p role="alert" className={ALERT}>Saving with a defect keeps this van from setting off. Record what is wrong in the notes.</p>}
-        {!locked && <button type="button" className={`${PRIMARY} w-full`} onClick={() => onMessage(saveVehicleCheck(route.id, results, notes) ?? 'Vehicle check saved.')}>Save Vehicle Check</button>}
+        {!locked && <button type="button" className={`${PRIMARY} min-h-12 w-full`} onClick={() => run(saveVehicleCheck(route.id, results, notes), evaluateCheck(van.vehicleClass, { completedAt: '', driverEmail: null, results, notes }).state === 'passed' ? 'Vehicle check passed and saved.' : 'Vehicle check saved. It must pass with no defects before the van can leave.')}>Save Vehicle Check</button>}
       </fieldset>
       {locked && <p className="text-xs">Locked once the van has set off.</p>}
       <p className="text-xs">From DVSA guidance: you are responsible for the van being safe; dangerous defects must be fixed before driving. <a className="underline" href={source.url}>{source.label}</a></p>

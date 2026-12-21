@@ -15,6 +15,7 @@ Built on pure domain modules so the Worker can adopt them once vans and places h
 - `features/route-planner/OsmMap` — dependency-free OpenStreetMap map with attribution; tile policy in `external-integrations.mdc`.
 - Demo wiring: `src/demo/fleet.ts` (vans, places, main office, assignments, route plans in the browser store), `DayBoard` at `/driver`, `RoutePlanner` at `/driver/route/$id`, `FleetPage` at `/admin/fleet`. Start and end default to the main office and can be any saved place.
 - `domain/route/vehicle-check.ts` — DVSA daily walkaround check (van list; HGV items added over 3.5 t). Each item OK or Defect ("Not fitted" only for optional kit). **Start Route** needs a finished check with no defects, as well as a driver and passing hours checks. Stored on the route; locked once the van sets off.
+- **Driver route wizard** (`/driver/route/$id`, demo): the default view walks the driver through six steps: Review Stops → Breaks And Hours → Vehicle Check → Start → Deliver (one stop at a time, with a "break due" card) → Day Done (follow-ups for failed stops). The step is held in the URL (`?step=`), so the phone's back button works. Step rules live in `domain/route/route-wizard.ts` (pure and tested); each gate blocks Next with its reason. `?view=planner` shows everything on one page for planners at a desk; both views share the parts in `features/route-planner/` (PlanList, RouteMap, RouteSettings, RouteSummary, StartPanel, VehicleCheckPanel).
 - Next: an experimental customer portal (delivery updates, live van location, doorstep photo).
 
 ## Records (CRUD)

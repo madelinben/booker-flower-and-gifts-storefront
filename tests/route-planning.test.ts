@@ -5,6 +5,7 @@ import { sweepAssign } from '~/domain/route/assign-vans';
 import { buildTimeline, clockLabel, durationLabel, type PlanItem } from '~/domain/route/day-plan';
 import { blockingChecks, checkDriverHours } from '~/domain/route/driver-hours';
 import { planByCost, planRoute } from '~/domain/route/route-planner';
+import { canGoNext, resolveStep, wizardSteps, type WizardInput, type WizardStep } from '~/domain/route/route-wizard';
 import { estimateTravel } from '~/domain/route/travel-estimate';
 import { checkItems, evaluateCheck, type CheckResult } from '~/domain/route/vehicle-check';
 import { appleMapsDirections, geoUri, googleMapsDirections, wazeTo } from '~/utilities/map-links';
@@ -200,5 +201,33 @@ describe('order edit and delete rules', () => {
     expect(canEditOrder('DELIVERED')).toBe(false);
     expect(canDeleteOrder('OUT_FOR_DELIVERY')).toBe(false);
     expect(canDeleteOrder('REFUNDED')).toBe(true);
+  });
+});
+
+describe('driver route wizard steps', () => {
+  const planned: WizardInput = { status: 'planned', stops: 6, hasDriver: true, hoursErrors: 0, checkPassed: false };
+  const state = (i: WizardInput, step: WizardStep) => wizardSteps(i).find((s) => s.step === step);
+  it('starts a planned route at Review Stops and keeps Deliver and Day Done locked', () => {
+    expect(resolveStep(planned, undefined)).toBe('stops');
+    expect(resolveStep(planned, 'deliver')).toBe('stops');
+    expect(state(planned, 'deliver')?.open).toBe(false);
+  });
+  it('stops at each gate: hours, then the vehicle check, then Start', () => {
+    expect(canGoNext({ ...planned, hoursErrors: 1 }, 'breaks')).toBe(false);
+    expect(canGoNext(planned, 'breaks')).toBe(true);
+    expect(canGoNext(planned, 'check')).toBe(false);
+    expect(canGoNext({ ...planned, checkPassed: true }, 'check')).toBe(true);
+    expect(canGoNext({ ...planned, checkPassed: true }, 'start')).toBe(false);
+    expect(state({ ...planned, checkPassed: true, hasDriver: false }, 'start')?.blocker).toMatch(/driver/);
+    expect(state({ ...planned, checkPassed: true }, 'start')?.blocker).toBeNull();
+  });
+  it('blocks an empty route at the first step', () => {
+    expect(canGoNext({ ...planned, stops: 0 }, 'stops')).toBe(false);
+  });
+  it('lands on Deliver once started and Day Done once finished', () => {
+    expect(resolveStep({ ...planned, status: 'started' }, undefined)).toBe('deliver');
+    expect(state({ ...planned, status: 'started' }, 'check')?.complete).toBe(true);
+    expect(resolveStep({ ...planned, status: 'finished' }, undefined)).toBe('done');
+    expect(resolveStep({ ...planned, status: 'finished' }, 'stops')).toBe('stops');
   });
 });
