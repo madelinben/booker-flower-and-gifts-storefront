@@ -60,15 +60,16 @@ export type CheckState =
   | { state: 'defects'; defects: CheckItem[] }
   | { state: 'passed'; completedAt: string };
 
-/** Start Route needs a finished check with no defects. "Not fitted" only counts for optional items. */
+/** Start Route needs a finished check with no defects. "Not fitted" only counts for optional items. Any defect wins. */
 export function evaluateCheck(vehicle: VehicleClass, check: VehicleCheck | null): CheckState {
   if (!check) return { state: 'missing' };
   const items = checkItems(vehicle);
+  // A defect stops the van whatever is left to check, so it is reported first.
+  const defects = items.filter((i) => check.results[i.id] === 'defect');
+  if (defects.length) return { state: 'defects', defects };
   const remaining = items.filter((i) => {
     const r = check.results[i.id];
     return r === undefined || (r === 'na' && !i.optional);
   });
-  if (remaining.length) return { state: 'incomplete', remaining };
-  const defects = items.filter((i) => check.results[i.id] === 'defect');
-  return defects.length ? { state: 'defects', defects } : { state: 'passed', completedAt: check.completedAt };
+  return remaining.length ? { state: 'incomplete', remaining } : { state: 'passed', completedAt: check.completedAt };
 }

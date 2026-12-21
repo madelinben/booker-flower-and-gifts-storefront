@@ -8,7 +8,7 @@ import { VEHICLE_CLASSES } from '~/domain/route/driver-hours';
 import { CHECK_RESULTS } from '~/domain/route/vehicle-check';
 import { londonNow } from '~/utilities/london-now';
 
-const KEY = 'booker-demo-v2';
+const KEY = 'booker-demo-v3';
 
 const stopStatus = z.enum(['PENDING', 'DELIVERED', 'FAILED']);
 const stateSchema = z.object({

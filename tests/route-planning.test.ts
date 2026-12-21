@@ -166,9 +166,9 @@ describe('vehicle walkaround check', () => {
   it('passes when everything is OK and optional kit is not fitted', () => {
     expect(evaluateCheck('light', check(all('ok'))).state).toBe('passed');
   });
-  it('blocks on any defect', () => {
-    const state = evaluateCheck('light', check({ ...all('ok'), brakes: 'defect' }));
-    expect(state.state).toBe('defects');
+  it('blocks on any defect, even before the rest is checked', () => {
+    expect(evaluateCheck('light', check({ ...all('ok'), brakes: 'defect' })).state).toBe('defects');
+    expect(evaluateCheck('light', check({ tyres: 'defect' })).state).toBe('defects');
   });
   it('does not accept "not fitted" for required items', () => {
     expect(evaluateCheck('light', check({ ...all('ok'), brakes: 'na' })).state).toBe('incomplete');
