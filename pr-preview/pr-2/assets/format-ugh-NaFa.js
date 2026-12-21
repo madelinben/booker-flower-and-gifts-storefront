@@ -1,0 +1,1 @@
+var e=e=>`£${(e/100).toFixed(2)}`,t=()=>new Date().toLocaleDateString(`en-CA`,{timeZone:`Europe/London`});export{t as n,e as t};
