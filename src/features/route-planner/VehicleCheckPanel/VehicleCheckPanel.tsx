@@ -9,7 +9,7 @@ import { assertNever } from '~/utilities/assertNever';
 const TONE: Record<CheckResult, string> = { ok: 'bg-primary text-primary-foreground', defect: 'bg-accent text-white', na: 'bg-foreground text-background' };
 
 /** DVSA daily walkaround check: every item OK (or not fitted), no defects, before Start Route unlocks. */
-export function VehicleCheckPanel({ route, van, run }: { route: DemoRoute; van: Van; run: (problem: string | null, success?: string) => void }) {
+export function VehicleCheckPanel({ route, van, run, titled = true }: { route: DemoRoute; van: Van; run: (problem: string | null, success?: string) => void; titled?: boolean }) {
   const [results, setResults] = useState<Record<string, CheckResult>>(route.vehicleCheck?.results ?? {});
   const [notes, setNotes] = useState(route.vehicleCheck?.notes ?? '');
   const locked = route.status !== 'planned';
@@ -29,7 +29,7 @@ export function VehicleCheckPanel({ route, van, run }: { route: DemoRoute; van: 
 
   return (
     <section aria-labelledby="vehicle-check-title" className="space-y-3 border-2 border-foreground p-4">
-      <h2 id="vehicle-check-title" className="text-xl uppercase">Vehicle Check</h2>
+      <h2 id="vehicle-check-title" className={titled ? 'text-xl uppercase' : 'sr-only'}>Vehicle Check</h2>
       <p className={`border-2 border-foreground px-3 py-2 text-sm font-bold ${summary.tone}`}>{summary.text}</p>
       <fieldset disabled={locked} className="min-w-0 space-y-4">
         <legend className="sr-only">Walkaround check items</legend>

@@ -68,7 +68,7 @@ export function RouteWizard({ routeId, step: asked, onStep }: { routeId: number;
         <div className="min-w-0 space-y-4 lg:col-span-2"><RouteSummary plan={plan} /><HoursPanel checks={plan.checks} /></div>
       </div>
     ),
-    check: () => <VehicleCheckPanel key={`${route.id}-${route.vehicleCheck?.completedAt ?? 'none'}`} route={route} van={van} run={messages.run} />,
+    check: () => <VehicleCheckPanel key={`${route.id}-${route.vehicleCheck?.completedAt ?? 'none'}`} route={route} van={van} run={messages.run} titled={false} />,
     start: () => (
       <div className="grid gap-6 lg:grid-cols-2">
         <RouteSummary plan={plan} />
