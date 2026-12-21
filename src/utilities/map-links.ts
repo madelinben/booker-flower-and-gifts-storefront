@@ -1,7 +1,8 @@
 /** Hand-off links to navigation apps. Coordinates only, so nothing about the customer leaves the app. */
 export interface MapPoint { lat: number; lng: number }
 
-const q = (p: MapPoint) => `${p.lat},${p.lng}`;
+/** 5 decimal places is about 1 m, plenty for a doorstep. */
+const q = (p: MapPoint) => `${Number(p.lat.toFixed(5))},${Number(p.lng.toFixed(5))}`;
 
 /**
  * Google Maps directions. ponytail: Maps URLs take 9 waypoints; longer sub-routes link their first 9 stops

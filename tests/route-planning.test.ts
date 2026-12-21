@@ -103,6 +103,7 @@ describe('map app links', () => {
   it('builds Apple Maps, Waze and geo links', () => {
     expect(new URL(appleMapsDirections(a, stops.slice(0, 2), a)).searchParams.getAll('waypoint')).toHaveLength(2);
     expect(wazeTo(a)).toContain('ll=53.38%2C-2.91');
+    expect(wazeTo({ lat: 53.4149, lng: -2.8777999999999997 })).toContain('ll=53.4149%2C-2.8778');
     expect(geoUri(a, 'Home & away')).toBe('geo:53.38,-2.91?q=53.38%2C-2.91(Home%20%26%20away)');
   });
 });
