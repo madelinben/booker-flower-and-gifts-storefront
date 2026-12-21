@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BkSabwWG.js";import{E as t,O as n}from"./index-DrwKJ-Wi.js";import{t as r}from"./StaffBar-DWb-A2uX.js";var i=e();function a(){let{staff:e}=t.useRouteContext();return(0,i.jsxs)(`div`,{className:`mx-auto max-w-6xl px-4 py-6`,children:[(0,i.jsx)(r,{staff:e}),(0,i.jsx)(n,{})]})}export{a as component};
