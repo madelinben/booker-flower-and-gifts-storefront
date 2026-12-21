@@ -14,7 +14,17 @@ Built on pure domain modules so the Worker can adopt them once vans and places h
 - `utilities/map-links.ts` — hand-off to Google Maps (≤ 9 waypoints), Apple Maps (multi-stop, iOS 18.4+), Waze (one stop) and `geo:` for any map app. Coordinates only.
 - `features/route-planner/OsmMap` — dependency-free OpenStreetMap map with attribution; tile policy in `external-integrations.mdc`.
 - Demo wiring: `src/demo/fleet.ts` (vans, places, main office, assignments, route plans in the browser store), `DayBoard` at `/driver`, `RoutePlanner` at `/driver/route/$id`, `FleetPage` at `/admin/fleet`. Start and end default to the main office and can be any saved place.
+- `domain/route/vehicle-check.ts` — DVSA daily walkaround check (van list; HGV items added over 3.5 t). Each item OK or Defect ("Not fitted" only for optional kit). **Start Route** needs a finished check with no defects, as well as a driver and passing hours checks. Stored on the route; locked once the van sets off.
 - Next: an experimental customer portal (delivery updates, live van location, doorstep photo).
+
+## Records (CRUD)
+| Record | Id in URL | Create | Edit | Delete |
+|---|---|---|---|---|
+| Order | `id` | New Order (priced from D1) or CSV | Until it leaves on a van; items re-priced only if replaced; address change clears the map position | Any status except out for delivery; removes items and route stops |
+| Customer | `email` | Their first order | Change email = move or merge all their orders | Erase all their orders (kept if on the road) |
+| Product | `slug` | New Product | Name, description, category, image, sizes, published | Deletes sizes; past orders keep their own name and price |
+| Staff | `email` | New Staff Member | Role, active (not your own admin access) | Not yourself; taken off any van |
+| Van / place | `id` | Fleet (demo) | Fleet detail (demo) | Van: not while on the road. Place: not the main office or one a route uses |
 
 ## Order status
 `PAID → PREPARING → READY → OUT_FOR_DELIVERY → DELIVERED | FAILED`; `FAILED → READY` to retry; any pre-delivery state or `DELIVERED/FAILED → REFUNDED`. See `domain/order/order-transitions.ts`. Updates are optimistic (`WHERE status = from`).

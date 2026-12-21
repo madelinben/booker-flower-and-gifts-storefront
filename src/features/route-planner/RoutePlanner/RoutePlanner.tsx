@@ -4,6 +4,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { Link } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { ConfirmButton } from '~/components/ConfirmButton/ConfirmButton';
+import { PageHeader } from '~/components/PageHeader/PageHeader';
+import { OrderLink, PlaceLink, StaffLink, VanLink } from '~/components/RecordLink/RecordLink';
 import type { RouteStatus } from '~/demo/demo-seed';
 import { readDemo, useDemoRevision } from '~/demo/demo-store';
 import { addBreak, completeStop, deleteRoute, moveItem, optimiseRoute, removeItem, reorderItems, routePlan, startRoute, updateBreak, updateRouteSettings, type PlanView } from '~/demo/fleet';
@@ -12,10 +14,9 @@ import { blockingChecks, VEHICLE_CLASS_LABEL } from '~/domain/route/driver-hours
 import { HoursPanel } from '~/features/route-planner/HoursPanel/HoursPanel';
 import { StopLinks, SubRouteLinks } from '~/features/route-planner/MapAppLinks/MapAppLinks';
 import { OsmMap, type MapMarker, type MapPath } from '~/features/route-planner/OsmMap/OsmMap';
+import { VehicleCheckPanel } from '~/features/route-planner/VehicleCheckPanel/VehicleCheckPanel';
+import { BUTTON, DANGER, FIELD, NOTICE, PRIMARY } from '~/features/ui-classes';
 
-const BUTTON = 'inline-flex min-h-10 items-center justify-center border-2 border-foreground bg-background px-3 text-sm font-bold uppercase shadow-[2px_2px_0_var(--foreground)] disabled:opacity-50';
-const PRIMARY = `${BUTTON} bg-primary text-primary-foreground`;
-const FIELD = 'mt-1 block min-h-10 w-full border-2 border-foreground bg-background px-2';
 const BREAK_LABEL: Record<BreakKind, string> = { lunch: 'Lunch', rest: 'Rest' };
 const STATUS_LABEL: Record<RouteStatus, string> = { planned: 'Planned', started: 'On The Road', finished: 'Finished' };
 const KM = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
@@ -28,17 +29,20 @@ export function RoutePlanner({ routeId }: { routeId: number }) {
   const plan = routePlan(routeId);
   const [selected, setSelected] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   if (!plan) return <p className="mt-6">This route no longer exists. <Link to="/driver" className="underline">Back To The Day Board</Link></p>;
 
   const { route, van, timeline } = plan;
   const s = readDemo();
-  const run = (message: string | null) => setError(message ?? '');
+  const run = (message: string | null) => { setError(message ?? ''); setNotice(''); };
   const editable = route.status !== 'finished';
   const stopNumber = new Map(plan.items.filter((i) => i.type === 'stop').map((i, n) => [i.id, n + 1]));
   const entries = new Map(timeline.entries.map((e) => [e.item.id, e]));
   const blocking = blockingChecks(plan.checks);
-  const startBlocked = !van.driverEmail ? 'Assign a driver to this van on the day board first.' : blocking.length ? 'Fix the drivers’ hours problems below first.' : '';
+  const startBlocked = !van.driverEmail ? 'Assign a driver to this van on the day board first.'
+    : plan.vehicleCheck.state !== 'passed' ? 'Finish the vehicle check with no defects first.'
+    : blocking.length ? 'Fix the drivers’ hours problems first.' : '';
   const selectedIndex = selected === null ? -1 : route.items.findIndex((i) => i.id === selected);
   const insertAt = selectedIndex >= 0 ? selectedIndex + 1 : Math.ceil(route.items.length / 2);
   const lunchPlace = s.places.find((p) => p.kind === 'lunch')?.id ?? null;
@@ -60,14 +64,12 @@ export function RoutePlanner({ routeId }: { routeId: number }) {
 
   return (
     <section className="mt-6 space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-4xl">{van.name} · {route.routeDate}</h1>
-          <p className="mt-1 text-sm"><span translate="no">{van.registration}</span> · {VEHICLE_CLASS_LABEL[van.vehicleClass]} · Driver: {van.driverEmail ?? 'none assigned'}</p>
-        </div>
+      <PageHeader title={<>{van.name} · {route.routeDate}</>} back={{ to: '/driver', label: 'Day Board' }}>
         <p className="border-2 border-foreground bg-blush px-3 py-1 text-sm font-bold uppercase">{STATUS_LABEL[route.status]}</p>
-      </header>
+      </PageHeader>
+      <p className="text-sm break-words">Route {route.id} · <VanLink id={van.id}>{van.name}</VanLink> · <span translate="no">{van.registration}</span> · {VEHICLE_CLASS_LABEL[van.vehicleClass]} · Driver: {van.driverEmail ? <StaffLink email={van.driverEmail} /> : 'none assigned'} · From <PlaceLink id={plan.start.id}>{plan.start.label}</PlaceLink></p>
 
+      {notice && !error && <p role="status" className={NOTICE}>{notice}</p>}
       {error && <p role="alert" className="border-2 border-foreground bg-accent px-4 py-2 text-sm font-bold text-white">{error}</p>}
       {plan.estimatedStops > 0 && <p className="border-2 border-foreground bg-blush px-4 py-2 text-sm">{plan.estimatedStops} address(es) are placed by postcode district until they are geocoded, so their pins and times are approximate.</p>}
 
@@ -107,21 +109,21 @@ export function RoutePlanner({ routeId }: { routeId: number }) {
         </div>
 
         <aside className="space-y-4 lg:col-span-2" aria-label="Route summary">
-          <dl className="grid grid-cols-2 border-2 border-foreground text-sm shadow-[4px_4px_0_var(--foreground)]">
+          <dl className="grid grid-cols-2 border-2 border-foreground text-sm">
             {[['Driving', durationLabel(timeline.totals.drivingMinutes)], ['Working', durationLabel(timeline.totals.workingMinutes)], ['Breaks', durationLabel(timeline.totals.breakMinutes)], ['Distance', `${KM.format(timeline.totals.metres / 1000)} km`], ['Leave', clockLabel(route.departMinutes)], ['Back', clockLabel(timeline.finishMinutes)]].map(([k, v]) => (
               <div key={k} className="border-b-2 border-foreground p-3 odd:border-r-2"><dt className="text-xs font-bold uppercase">{k}</dt><dd className="font-display text-2xl font-extrabold">{v}</dd></div>
             ))}
           </dl>
           <p className="text-xs">Drive times are estimates from straight-line distance at van speeds in town. The live system asks Google’s route matrix instead.</p>
           <HoursPanel checks={plan.checks} />
+          <VehicleCheckPanel key={`${route.id}-${route.vehicleCheck?.completedAt ?? 'none'}`} route={route} van={van} onMessage={setNotice} />
           {route.status === 'planned' && (
             <div className="space-y-2">
               <button type="button" className={`${PRIMARY} w-full`} disabled={Boolean(startBlocked)} onClick={() => run(startRoute(route.id))}>Start Route</button>
               {startBlocked && <p className="text-sm font-bold text-accent">{startBlocked}</p>}
-              <ConfirmButton label="Remove Route" consequence="The plan and its breaks are deleted. Its orders stay assigned to this van, ready to plan again." onConfirm={() => run(deleteRoute(route.id))} className={`${BUTTON} w-full`} />
+              <ConfirmButton label="Remove Route" consequence="The plan, its breaks and its vehicle check are deleted. Its orders stay on this van, ready to plan again." onConfirm={() => run(deleteRoute(route.id))} className={`${DANGER} w-full`} />
             </div>
           )}
-          <Link to="/driver" className="block text-sm underline">Back To The Day Board</Link>
         </aside>
       </div>
     </section>
@@ -154,7 +156,7 @@ function SortableRow({ id, disabled, selected, onSelect, onMove, children, after
           <button type="button" disabled={disabled} onClick={() => onMove(-1)} aria-label="Move Up" className="min-h-10 w-10 border-2 border-foreground bg-background disabled:opacity-30">↑</button>
           <button type="button" disabled={disabled} onClick={() => onMove(1)} aria-label="Move Down" className="min-h-10 w-10 border-2 border-foreground bg-background disabled:opacity-30">↓</button>
         </div>
-        <div className={`min-w-0 flex-1 border-2 border-foreground p-3 ${selected ? 'shadow-[4px_4px_0_var(--primary)]' : ''}`}>{children}</div>
+        <div className={`min-w-0 flex-1 border-2 border-foreground p-3 ${selected ? 'border-primary bg-primary/5' : ''}`}>{children}</div>
       </li>
       {after}
     </>
@@ -173,7 +175,7 @@ function StopRow({ item, entry, number, plan, selected, onResult, onRemove }: {
   return (
     <div className="space-y-2 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="min-w-0"><span className="mr-2 inline-block min-w-7 border-2 border-foreground bg-foreground px-1 text-center font-bold text-background">{number}</span><strong>{item.label}</strong>
+        <p className="min-w-0"><span className="mr-2 inline-block min-w-7 border-2 border-foreground bg-foreground px-1 text-center font-bold text-background">{number}</span><strong>{item.label}</strong>{order && <> · <OrderLink id={order.id}><span translate="no">{order.externalRef}</span></OrderLink></>}
           <span className="block break-words">{order?.addressLine1}{order?.addressLine2 ? `, ${order.addressLine2}` : ''}, {order?.postcode}</span></p>
         <p className={`border-2 border-foreground px-2 text-xs font-bold uppercase ${tone}`}>{STOP_STATUS[item.status]}</p>
       </div>
@@ -181,7 +183,7 @@ function StopRow({ item, entry, number, plan, selected, onResult, onRemove }: {
       {selected && (
         <div className="space-y-2 border-t-2 border-foreground pt-2">
           {order?.giftMessage && <p className="italic">“{order.giftMessage}”</p>}
-          {order?.recipientPhone && <p><a className="underline" href={`tel:${order.recipientPhone.replace(/\s/g, '')}`}>{order.recipientPhone}</a> · <span translate="no">{order.externalRef}</span></p>}
+          {order?.recipientPhone && <p><a className="underline" href={`tel:${order.recipientPhone.replace(/\s/g, '')}`}>{order.recipientPhone}</a></p>}
           <StopLinks point={item.point} label={item.label} />
           {plan.route.status === 'started' && item.status === 'PENDING' && (
             <div className="space-y-2">

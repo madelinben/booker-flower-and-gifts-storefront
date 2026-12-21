@@ -7,7 +7,7 @@ export function ConfirmButton({ label, consequence, onConfirm, className = '' }:
   return (
     <>
       <button type="button" className={className} onClick={() => dialog.current?.showModal()}>{label}</button>
-      <dialog ref={dialog} aria-labelledby={titleId} className="m-auto max-w-sm border-2 border-foreground p-6 shadow-[6px_6px_0_var(--foreground)] backdrop:bg-foreground/40">
+      <dialog ref={dialog} aria-labelledby={titleId} className="m-auto max-w-sm border-2 border-foreground p-6 backdrop:bg-foreground/40">
         <h2 id={titleId} className="text-2xl uppercase">{label}</h2>
         <p className="mt-2 text-sm">{consequence}</p>
         <form method="dialog" className="mt-4 flex gap-2">

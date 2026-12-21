@@ -8,6 +8,7 @@ import { buildTimeline, type BreakKind, type DayTimeline, type PlanItem } from '
 import { blockingChecks, checkDriverHours, type HoursCheck, type VehicleClass } from '~/domain/route/driver-hours';
 import { planByCost, type Point } from '~/domain/route/route-planner';
 import { estimateTravel } from '~/domain/route/travel-estimate';
+import { evaluateCheck, type CheckResult, type CheckState } from '~/domain/route/vehicle-check';
 
 /**
  * Demo fleet and route planning, run in the browser on the test data. Travel times come from `estimateTravel`
@@ -26,8 +27,8 @@ export function pointOf(s: DemoState, o: OrderDetail): Point & { estimated: bool
   return { lat: guess.lat, lng: guess.lng, estimated: true };
 }
 
-const vanOfOrder = (s: DemoState, orderId: number) => s.assignments.find((a) => a.orderId === orderId)?.vanId ?? null;
-const routeOfOrder = (s: DemoState, orderId: number) => s.routes.find((r) => r.items.some((i) => i.type === 'stop' && i.orderId === orderId)) ?? null;
+export const vanOfOrder = (s: DemoState, orderId: number) => s.assignments.find((a) => a.orderId === orderId)?.vanId ?? null;
+export const routeOfOrder = (s: DemoState, orderId: number) => s.routes.find((r) => r.items.some((i) => i.type === 'stop' && i.orderId === orderId)) ?? null;
 
 // ---------- Day board ----------
 
@@ -92,6 +93,34 @@ export function saveVan(input: VanInput): void {
   });
 }
 
+/** Delete a van. Refused while it is on the road; its planned routes and order assignments go with it. */
+export function deleteVan(vanId: number): string | null {
+  const s = readDemo();
+  if (s.routes.some((r) => r.vanId === vanId && r.status === 'started')) return 'This van is on the road. Delete it when it is back.';
+  updateDemo((draft) => {
+    draft.vans = draft.vans.filter((v) => v.id !== vanId);
+    draft.assignments = draft.assignments.filter((a) => a.vanId !== vanId);
+    draft.routes = draft.routes.filter((r) => r.vanId !== vanId || r.status === 'finished');
+  });
+  return null;
+}
+
+/** Everything about one van for its detail page: routes newest first and today's orders. */
+export function vanDetail(vanId: number): { van: Van; routes: DemoRoute[]; orders: OrderDetail[] } | null {
+  const s = readDemo();
+  const van = vanOf(s, vanId);
+  if (!van) return null;
+  return {
+    van,
+    routes: s.routes.filter((r) => r.vanId === vanId).sort((a, b) => b.routeDate.localeCompare(a.routeDate)),
+    orders: s.orders.filter((o) => vanOfOrder(s, o.id) === vanId),
+  };
+}
+
+/** Routes that start, end or stop for a break at a place. */
+export const routesUsingPlace = (placeId: number): DemoRoute[] =>
+  readDemo().routes.filter((r) => r.startPlaceId === placeId || r.endPlaceId === placeId || r.items.some((i) => i.type === 'break' && i.placeId === placeId));
+
 export interface PlaceInput { id: number | null; kind: PlaceKind; label: string; lat: number; lng: number }
 export function savePlace(input: PlaceInput): void {
   updateDemo((draft, takeId) => {
@@ -123,6 +152,7 @@ export function deletePlace(placeId: number): string | null {
 export interface PlanView {
   route: DemoRoute; van: Van; start: SavedPlace; end: SavedPlace; items: PlanItem[];
   orders: Map<number, OrderDetail>; timeline: DayTimeline; checks: HoursCheck[]; estimatedStops: number;
+  vehicleCheck: CheckState;
 }
 
 function toPlanItems(s: DemoState, route: DemoRoute): PlanItem[] {
@@ -147,7 +177,7 @@ export function routePlan(routeId: number): PlanView | null {
     return o ? [[i.id, o] as const] : [];
   }));
   const estimatedStops = [...orders.values()].filter((o) => o.lat === null).length;
-  return { route, van, start, end, items, orders, timeline, checks: checkDriverHours(timeline, van.vehicleClass), estimatedStops };
+  return { route, van, start, end, items, orders, timeline, checks: checkDriverHours(timeline, van.vehicleClass), estimatedStops, vehicleCheck: evaluateCheck(van.vehicleClass, route.vehicleCheck) };
 }
 
 const seconds = (s: DemoState, a: Point, b: Point) => estimateTravel(a, b).seconds;
@@ -175,7 +205,7 @@ export function planVanRoute(vanId: number, date: string): { routeId: number } |
   return updateDemo((draft, takeId) => {
     let route = existing && draft.routes.find((r) => r.id === existing.id);
     if (!route) {
-      route = { id: takeId(), vanId, routeDate: date, status: 'planned', departMinutes: 9 * 60, serviceMinutes: 6, startPlaceId: base.id, endPlaceId: base.id, items: [] };
+      route = { id: takeId(), vanId, routeDate: date, status: 'planned', departMinutes: 9 * 60, serviceMinutes: 6, startPlaceId: base.id, endPlaceId: base.id, items: [], vehicleCheck: null };
       draft.routes.push(route);
     }
     const r = route;
@@ -272,11 +302,25 @@ export function optimiseRoute(routeId: number): string | null {
   return reorderItems(routeId, out);
 }
 
-/** Setting off: needs a driver and a plan that passes the hours checks. Orders go out for delivery. */
+/** Record the driver's walkaround check. Saving again replaces it (re-check after a defect is fixed). */
+export function saveVehicleCheck(routeId: number, results: Record<string, CheckResult>, notes: string): string | null {
+  const route = readDemo().routes.find((r) => r.id === routeId);
+  if (!route) return 'Route not found.';
+  if (route.status !== 'planned') return 'The check is locked once the van has set off.';
+  updateDemo((draft) => {
+    const r = draft.routes.find((x) => x.id === routeId);
+    const van = r ? vanOf(draft, r.vanId) : undefined;
+    if (r) r.vehicleCheck = { completedAt: new Date().toISOString(), driverEmail: van?.driverEmail ?? null, results, notes: notes.trim().slice(0, 500) };
+  });
+  return null;
+}
+
+/** Setting off: needs a driver, a defect-free walkaround check and a plan that passes the hours checks. Orders go out for delivery. */
 export function startRoute(routeId: number): string | null {
   const plan = routePlan(routeId);
   if (!plan) return 'Route not found.';
   if (!plan.van.driverEmail) return 'Assign a driver to this van first.';
+  if (plan.vehicleCheck.state !== 'passed') return 'Finish the vehicle check with no defects first.';
   const blocking = blockingChecks(plan.checks);
   if (blocking.length) return `Fix the drivers' hours first: ${blocking.map((c) => c.title).join('; ')}.`;
   updateDemo((draft) => {

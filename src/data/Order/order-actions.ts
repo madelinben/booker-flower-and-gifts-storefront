@@ -1,10 +1,10 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { getOrder, insertOrders, listOrders, markDateReady, updateOrderStatus } from '~/data/Order/order-dal';
+import { deleteOrders, getOrder, insertOrders, listOrders, markDateReady, updateOrder, updateOrderStatus } from '~/data/Order/order-dal';
 import { getVariantPrices } from '~/data/Catalog/catalog-dal';
 import { listRoutes } from '~/data/Route/route-dal';
 import { parseOrdersCsv } from '~/domain/order/csv-orders';
-import { buildManualOrder, manualOrderSchema } from '~/domain/order/manual-order';
+import { buildManualOrder, buildOrderEdit, canDeleteOrder, manualOrderSchema, orderEditSchema } from '~/domain/order/manual-order';
 import { summariseDay } from '~/domain/order/order-dashboard';
 import { ORDER_STATUSES } from '~/domain/order/order-status';
 import { requireStaff } from '~/services/auth/current-staff';
@@ -84,4 +84,28 @@ export const createOrder = createServerFn({ method: 'POST' })
     if ('error' in built) return { reference: null, error: built.error };
     await insertOrders(db, 'manual', [built.order]);
     return { reference, error: null };
+  });
+
+export const editOrder = createServerFn({ method: 'POST' })
+  .validator(orderEditSchema)
+  .handler(async ({ data }) => {
+    await requireStaff('admin');
+    const db = getServerEnvironment().DB;
+    const current = await getOrder(db, data.id);
+    if (!current) return { error: 'This order no longer exists.' };
+    const prices = await getVariantPrices(db, (data.lines ?? []).map((l) => l.variantId));
+    const built = buildOrderEdit(data, current, prices, londonNow());
+    if ('error' in built) return { error: built.error };
+    return (await updateOrder(db, data.id, built.changes)) ? { error: null } : { error: 'This order changed status while you were editing. Reload and try again.' };
+  });
+
+export const removeOrder = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: z.number().int() }))
+  .handler(async ({ data }) => {
+    await requireStaff('admin');
+    const db = getServerEnvironment().DB;
+    const order = await getOrder(db, data.id);
+    if (order && !canDeleteOrder(order.status)) return { error: 'This order is on the road. Finish the delivery first.' };
+    await deleteOrders(db, { id: data.id });
+    return { error: null };
   });

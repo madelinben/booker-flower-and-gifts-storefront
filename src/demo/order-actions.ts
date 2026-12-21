@@ -1,7 +1,7 @@
 import type { OrderDetail, OrderSummary } from '~/data/Order/order-dal';
 import type { CsvOrder } from '~/domain/order/csv-orders';
 import { parseOrdersCsv } from '~/domain/order/csv-orders';
-import { buildManualOrder, manualOrderSchema, type ManualOrderInput } from '~/domain/order/manual-order';
+import { buildManualOrder, buildOrderEdit, canDeleteOrder, manualOrderSchema, orderEditSchema, type ManualOrderInput, type OrderEditInput } from '~/domain/order/manual-order';
 import { summariseDay } from '~/domain/order/order-dashboard';
 import type { OrderSource, OrderStatus } from '~/domain/order/order-status';
 import { canTransition } from '~/domain/order/order-transitions';
@@ -15,9 +15,9 @@ export function toSummary(detail: OrderDetail): OrderSummary {
   return order;
 }
 
-export function listDemoOrders(filter: { date?: string; status?: OrderStatus }): OrderSummary[] {
+export function listDemoOrders(filter: { date?: string; status?: OrderStatus; customerEmail?: string }): OrderSummary[] {
   return readDemo().orders
-    .filter((o) => (!filter.date || o.deliveryDate === filter.date) && (!filter.status || o.status === filter.status))
+    .filter((o) => (!filter.date || o.deliveryDate === filter.date) && (!filter.status || o.status === filter.status) && (!filter.customerEmail || o.customerEmail === filter.customerEmail))
     .sort((a, b) => b.deliveryDate.localeCompare(a.deliveryDate) || b.id - a.id)
     .map(toSummary);
 }
@@ -78,13 +78,50 @@ export const fetchDashboard = async () => {
   };
 };
 
+const catalogue = () => new Map(readDemo().products.filter((p) => p.published).flatMap((p) => p.variants.map((v) => [v.id, { productName: p.name, label: v.label, pricePence: v.pricePence }] as const)));
+
 export const createOrder = async ({ data }: { data: ManualOrderInput }) => {
   const parsed = manualOrderSchema.safeParse(data);
   if (!parsed.success) return { reference: null, error: 'Please check the order details.' };
-  const prices = new Map(readDemo().products.filter((p) => p.published).flatMap((p) => p.variants.map((v) => [v.id, { productName: p.name, label: v.label, pricePence: v.pricePence }] as const)));
+  const prices = catalogue();
   const reference = `TEST-MAN-${updateDemo((_, takeId) => takeId())}`;
   const built = buildManualOrder(parsed.data, prices, reference, londonNow());
   if ('error' in built) return { reference: null, error: built.error };
   addDemoOrders('manual', [built.order]);
   return { reference, error: null };
+};
+
+export const editOrder = async ({ data }: { data: OrderEditInput }) => {
+  const parsed = orderEditSchema.safeParse(data);
+  if (!parsed.success) return { error: 'Please check the order details.' };
+  const current = readDemo().orders.find((o) => o.id === parsed.data.id);
+  if (!current) return { error: 'This order no longer exists.' };
+  const built = buildOrderEdit(parsed.data, current, catalogue(), londonNow());
+  if ('error' in built) return { error: built.error };
+  const { clearLocation, lines, ...fields } = built.changes;
+  updateDemo((state) => {
+    const o = state.orders.find((x) => x.id === parsed.data.id);
+    if (!o) return;
+    Object.assign(o, fields, { lines: lines.map((l) => ({ ...l, variant: '' })) });
+    if (clearLocation) { o.lat = null; o.lng = null; }
+  });
+  return { error: null };
+};
+
+/** Delete orders (one, or all of a customer's) with their van assignments and planned stops; orders on the road stay. */
+export function deleteDemoOrders(match: (o: OrderDetail) => boolean): number {
+  return updateDemo((state) => {
+    const gone = new Set(state.orders.filter((o) => match(o) && canDeleteOrder(o.status)).map((o) => o.id));
+    state.orders = state.orders.filter((o) => !gone.has(o.id));
+    state.assignments = state.assignments.filter((a) => !gone.has(a.orderId));
+    for (const r of state.routes) r.items = r.items.filter((i) => i.type !== 'stop' || !gone.has(i.orderId));
+    return gone.size;
+  });
+}
+
+export const removeOrder = async ({ data }: { data: { id: number } }) => {
+  const order = readDemo().orders.find((o) => o.id === data.id);
+  if (order && !canDeleteOrder(order.status)) return { error: 'This order is on the road. Finish the delivery first.' };
+  deleteDemoOrders((o) => o.id === data.id);
+  return { error: null };
 };

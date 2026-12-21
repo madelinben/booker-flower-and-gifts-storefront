@@ -68,3 +68,8 @@ export async function listOrderableVariants(db: D1Database): Promise<{ variantId
     .all<{ id: number; product_name: string; label: string; price_pence: number }>();
   return results.map((r) => ({ variantId: r.id, productName: r.product_name, label: r.label, pricePence: r.price_pence }));
 }
+
+/** Remove a product and its sizes. Past orders keep their own copy of the name and price. */
+export async function deleteProduct(db: D1Database, slug: string): Promise<void> {
+  await db.batch([db.prepare('DELETE FROM product_variants WHERE product_slug = ?1').bind(slug), db.prepare('DELETE FROM products WHERE slug = ?1').bind(slug)]);
+}

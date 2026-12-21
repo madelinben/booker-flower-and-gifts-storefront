@@ -22,3 +22,9 @@ export const saveAdminProduct = async ({ data }: { data: ProductInput }) =>
 
 export const fetchOrderableVariants = async () =>
   readDemo().products.filter((p) => p.published).flatMap((p) => p.variants.map((v) => ({ variantId: v.id, productName: p.name, label: v.label, pricePence: v.pricePence })));
+
+export const removeProduct = async ({ data }: { data: { slug: string } }) =>
+  updateDemo((state) => {
+    state.products = state.products.filter((p) => p.slug !== data.slug);
+    return { ok: true };
+  });

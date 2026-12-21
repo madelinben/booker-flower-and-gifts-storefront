@@ -9,7 +9,7 @@ export function HoursPanel({ checks }: { checks: HoursCheck[] }) {
   const order = { error: 0, warning: 1, ok: 2, info: 3 } as const;
   const sorted = [...checks].sort((a, b) => order[a.level] - order[b.level]);
   return (
-    <section aria-labelledby="hours-title" className="border-2 border-foreground shadow-[4px_4px_0_var(--foreground)]">
+    <section aria-labelledby="hours-title" className="border-2 border-foreground">
       <h2 id="hours-title" className="border-b-2 border-foreground px-4 py-2 text-xl uppercase">Drivers’ Hours</h2>
       <ul>
         {sorted.map((c) => (

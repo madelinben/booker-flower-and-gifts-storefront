@@ -3,6 +3,7 @@ import type { OrderDetail } from '~/data/Order/order-dal';
 import type { StaffMember } from '~/data/Staff/staff-dal';
 import type { DeliverySlot } from '~/domain/delivery/delivery-rules';
 import { SLOT_FEE_PENCE } from '~/domain/delivery/delivery-rules';
+import { checkItems, type CheckResult, type VehicleCheck } from '~/domain/route/vehicle-check';
 import type { OrderSource, OrderStatus } from '~/domain/order/order-status';
 import type { BreakKind, Place, StopStatus } from '~/domain/route/day-plan';
 import type { VehicleClass } from '~/domain/route/driver-hours';
@@ -25,6 +26,8 @@ export type DemoItem =
 export interface DemoRoute {
   id: number; vanId: number; routeDate: string; status: RouteStatus;
   departMinutes: number; serviceMinutes: number; startPlaceId: number; endPlaceId: number; items: DemoItem[];
+  /** Walkaround check done before setting off (DVSA); null until the driver starts one. */
+  vehicleCheck: VehicleCheck | null;
 }
 export interface DemoState {
   version: 2;
@@ -186,10 +189,16 @@ export function buildDemoSeed(today: string): DemoState {
     {
       id: take(), vanId: van1.id, routeDate: today, status: 'started', departMinutes: 8 * 60 + 30, serviceMinutes: 6, startPlaceId: office.id, endPlaceId: office.id,
       items: [...orders.slice(0, 3).map(stop), { type: 'break', id: take(), kind: 'lunch', minutes: 30, placeId: leaky.id }, ...orders.slice(3, 6).map(stop)],
+      vehicleCheck: {
+        completedAt: `${today}T08:12:00.000Z`, driverEmail: 'hagrid@hogwarts.test', notes: 'Nil defects.',
+        results: Object.fromEntries(checkItems('light').map((i): [string, CheckResult] => [i.id, i.optional ? 'na' : 'ok'])),
+      },
     },
     {
       id: take(), vanId: van3.id, routeDate: today, status: 'planned', departMinutes: 7 * 60, serviceMinutes: 55, startPlaceId: office.id, endPlaceId: office.id,
       items: orders.slice(6, 13).map(stop),
+      // Half-done walkaround with a defect, so the planner shows why it cannot set off.
+      vehicleCheck: { completedAt: `${today}T06:50:00.000Z`, driverEmail: null, notes: 'Nearside rear tyre bulging. Reported to the yard.', results: { 'front-view': 'ok', wipers: 'ok', tyres: 'defect' } },
     },
   ];
   const staff: StaffMember[] = [
@@ -214,6 +223,7 @@ export const FEATURE_EXAMPLES = [
   'Products: one unpublished draft product.',
   'Fleet: three active vans (one over 3.5 t), one inactive van, one van with no driver; saved office, depot and two lunch stops.',
   'Driver day: Van 1 is mid-route with lunch splitting it into two sub-routes; Van 3 is planned and breaks the hours rules; Van 2 has orders but no route; four ready orders are unassigned.',
+  'Vehicle checks: Van 1 passed its walkaround before setting off; Van 3 has a half-done check with a tyre defect, so it cannot start.',
 ] as const;
 
 /** Sample file for the CSV import page, in the same format the shop's export uses. */

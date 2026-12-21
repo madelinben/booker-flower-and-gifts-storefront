@@ -1,3 +1,4 @@
+import { OrderLink } from '~/components/RecordLink/RecordLink';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { fetchDashboard, readyDate } from '~/data/Order/order-actions';
 import type { DaySummary } from '~/domain/order/order-dashboard';
@@ -19,7 +20,7 @@ function Dashboard() {
   return (
     <section className="mt-6 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-5xl text-foreground">Today · {today.date}</h1>
+        <h1 className="text-3xl break-words text-foreground sm:text-5xl">Today · {today.date}</h1>
         <p className="text-sm">{today.orders} orders · {pounds(today.revenuePence)}</p>
       </div>
 
@@ -57,7 +58,7 @@ function Dashboard() {
           <ul className="divide-y-2 divide-foreground">
             {failed.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                <span><strong>{o.externalRef}</strong> · {o.recipientName} · {o.postcode} · {o.deliveryDate}</span>
+                <span className="min-w-0 break-words"><OrderLink id={o.id}><strong translate="no">{o.externalRef}</strong></OrderLink> · {o.recipientName} · {o.postcode} · {o.deliveryDate}</span>
                 <StatusPill status={o.status} />
               </li>
             ))}
@@ -71,7 +72,7 @@ function Dashboard() {
 function StatusBlock({ status, count, date }: { status: OrderStatus; count: number; date: string }) {
   return (
     <li>
-      <Link to="/admin/orders" search={{ date, status }} className={`block border-2 border-foreground p-4 shadow-[4px_4px_0_var(--foreground)] ${ORDER_STATUS_TONE[status]}`}>
+      <Link to="/admin/orders" search={{ date, status }} className={`block border-2 border-foreground p-4 ${ORDER_STATUS_TONE[status]}`}>
         <span className="block font-display text-5xl leading-none font-extrabold">{count}</span>
         <span className="mt-2 block text-xs font-bold tracking-wide uppercase">{ORDER_STATUS_LABEL[status]}</span>
       </Link>
@@ -81,7 +82,7 @@ function StatusBlock({ status, count, date }: { status: OrderStatus; count: numb
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-2 border-foreground bg-background p-5 shadow-[4px_4px_0_var(--foreground)]">
+    <section className="border-2 border-foreground bg-background p-5">
       <h2 className="mb-3 text-xl uppercase">{title}</h2>
       {children}
     </section>

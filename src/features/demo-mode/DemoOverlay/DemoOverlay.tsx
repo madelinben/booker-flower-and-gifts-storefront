@@ -19,7 +19,7 @@ export function DemoOverlay() {
           </nav>
         </div>
       </aside>
-      <p aria-hidden className="pointer-events-none fixed right-3 bottom-3 z-50 border-2 border-foreground bg-accent px-3 py-1 text-xs font-bold tracking-widest text-white uppercase shadow-[3px_3px_0_var(--foreground)]">Test data</p>
+      <p aria-hidden className="pointer-events-none fixed right-3 bottom-3 z-50 border-2 border-foreground bg-accent px-3 py-1 text-xs font-bold tracking-widest text-white uppercase">Test data</p>
       <div aria-hidden className="demo-watermark pointer-events-none fixed inset-0 z-40" />
     </>
   );

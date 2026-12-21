@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildDemoSeed } from '~/demo/demo-seed';
-import { buildManualOrder, manualOrderSchema } from '~/domain/order/manual-order';
+import { buildManualOrder, buildOrderEdit, canDeleteOrder, canEditOrder, manualOrderSchema, orderEditSchema } from '~/domain/order/manual-order';
 import { sweepAssign } from '~/domain/route/assign-vans';
 import { buildTimeline, clockLabel, durationLabel, type PlanItem } from '~/domain/route/day-plan';
 import { blockingChecks, checkDriverHours } from '~/domain/route/driver-hours';
 import { planByCost, planRoute } from '~/domain/route/route-planner';
 import { estimateTravel } from '~/domain/route/travel-estimate';
+import { checkItems, evaluateCheck, type CheckResult } from '~/domain/route/vehicle-check';
 import { appleMapsDirections, geoUri, googleMapsDirections, wazeTo } from '~/utilities/map-links';
 
 const office = { lat: 53.38, lng: -2.91, label: 'Office' };
@@ -133,6 +134,12 @@ describe('demo data covers every feature', () => {
     expect(s.vans.some((v) => v.active && !v.driverEmail)).toBe(true);
     expect(s.places.some((p) => p.kind === 'lunch')).toBe(true);
   });
+  it('has a passed walkaround on the started route and a defect on the planned one', () => {
+    const started = s.routes.find((r) => r.status === 'started');
+    const planned = s.routes.find((r) => r.status === 'planned');
+    expect(evaluateCheck('light', started?.vehicleCheck ?? null).state).toBe('passed');
+    expect(Object.values(planned?.vehicleCheck?.results ?? {})).toContain('defect');
+  });
   it('has a started route split by lunch, a planned route, and unassigned ready orders', () => {
     expect(s.routes.some((r) => r.status === 'started' && r.items.some((i) => i.type === 'break' && i.kind === 'lunch'))).toBe(true);
     expect(s.routes.some((r) => r.status === 'planned')).toBe(true);
@@ -145,5 +152,53 @@ describe('demo data covers every feature', () => {
     expect([...counts.values()].some((n) => n > 1)).toBe(true);
     expect(s.orders.some((o) => o.source === 'manual')).toBe(true);
     expect(s.products.some((p) => !p.published)).toBe(true);
+  });
+});
+
+describe('vehicle walkaround check', () => {
+  const all = (result: CheckResult, vehicle: 'light' | 'heavy' = 'light') =>
+    Object.fromEntries(checkItems(vehicle).map((i): [string, CheckResult] => [i.id, i.optional && result === 'ok' ? 'na' : result]));
+  const check = (results: Record<string, CheckResult>) => ({ completedAt: '2026-12-21T08:00:00Z', driverEmail: null, results, notes: '' });
+  it('is missing until started and incomplete until every item is answered', () => {
+    expect(evaluateCheck('light', null).state).toBe('missing');
+    expect(evaluateCheck('light', check({ tyres: 'ok' })).state).toBe('incomplete');
+  });
+  it('passes when everything is OK and optional kit is not fitted', () => {
+    expect(evaluateCheck('light', check(all('ok'))).state).toBe('passed');
+  });
+  it('blocks on any defect', () => {
+    const state = evaluateCheck('light', check({ ...all('ok'), brakes: 'defect' }));
+    expect(state.state).toBe('defects');
+  });
+  it('does not accept "not fitted" for required items', () => {
+    expect(evaluateCheck('light', check({ ...all('ok'), brakes: 'na' })).state).toBe('incomplete');
+  });
+  it('adds the HGV items for vans over 3.5 t', () => {
+    expect(checkItems('heavy').map((i) => i.id)).toContain('tachograph');
+    expect(evaluateCheck('heavy', check(all('ok'))).state).toBe('incomplete');
+    expect(evaluateCheck('heavy', check(all('ok', 'heavy'))).state).toBe('passed');
+  });
+});
+
+describe('order edit and delete rules', () => {
+  const now = { date: '2026-12-21', hour: 16, weekday: 1 };
+  const current = { status: 'PAID' as const, postcode: 'L18 1AA', addressLine1: '1 Rook Lane', deliveryDate: '2026-12-21', slot: 'same_day' as const, lines: [{ productName: 'Wand-wood bouquet (Large)', quantity: 1, unitPricePence: 4500 }] };
+  const base = orderEditSchema.parse({ id: 1, customerEmail: 'Luna@Quibbler.test', recipientName: 'Xeno', addressLine1: '1 Rook Lane', postcode: 'L18 1AA', deliveryDate: '2026-12-21', slot: 'same_day', lines: null });
+  it('keeps items and skips the cut-off when date and slot are unchanged', () => {
+    const res = buildOrderEdit(base, current, new Map(), now);
+    expect('changes' in res && res.changes.totalPence).toBe(4500 + 1000);
+    expect('changes' in res && res.changes.customerEmail).toBe('luna@quibbler.test');
+    expect('changes' in res && res.changes.clearLocation).toBe(false);
+  });
+  it('forgets the map position when the address moves', () => {
+    const res = buildOrderEdit({ ...base, postcode: 'L17 2BB' }, current, new Map(), now);
+    expect('changes' in res && res.changes.clearLocation).toBe(true);
+  });
+  it('locks orders on a van and keeps on-the-road orders from deletion', () => {
+    expect(buildOrderEdit(base, { ...current, status: 'OUT_FOR_DELIVERY' }, new Map(), now)).toHaveProperty('error');
+    expect(canEditOrder('READY')).toBe(true);
+    expect(canEditOrder('DELIVERED')).toBe(false);
+    expect(canDeleteOrder('OUT_FOR_DELIVERY')).toBe(false);
+    expect(canDeleteOrder('REFUNDED')).toBe(true);
   });
 });

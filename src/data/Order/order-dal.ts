@@ -1,4 +1,5 @@
 import type { CsvOrder } from '~/domain/order/csv-orders';
+import type { OrderChanges } from '~/domain/order/manual-order';
 import type { OrderSource, OrderStatus } from '~/domain/order/order-status';
 import { canTransition } from '~/domain/order/order-transitions';
 
@@ -56,10 +57,11 @@ export async function insertOrders(db: D1Database, source: OrderSource, orders: 
   return created;
 }
 
-export async function listOrders(db: D1Database, filter: { date?: string; status?: OrderStatus } = {}): Promise<OrderSummary[]> {
+export async function listOrders(db: D1Database, filter: { date?: string; status?: OrderStatus; customerEmail?: string } = {}): Promise<OrderSummary[]> {
   const where: string[] = [];
   const binds: string[] = [];
   if (filter.date) { binds.push(filter.date); where.push(`delivery_date = ?${binds.length}`); }
+  if (filter.customerEmail) { binds.push(filter.customerEmail); where.push(`customer_email = ?${binds.length}`); }
   if (filter.status) { binds.push(filter.status); where.push(`status = ?${binds.length}`); }
   const sql = `SELECT ${COLUMNS} FROM orders ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY delivery_date DESC, id DESC LIMIT 500`;
   const { results } = await db.prepare(sql).bind(...binds).all<OrderRow>();
@@ -90,5 +92,44 @@ export async function setOrderCoordinates(db: D1Database, id: number, lat: numbe
 /** Admin shortcut: everything still being prepared for a delivery date becomes READY for the van. Returns rows moved. */
 export async function markDateReady(db: D1Database, date: string, now = new Date().toISOString()): Promise<number> {
   const res = await db.prepare("UPDATE orders SET status = 'READY', updated_at = ?1 WHERE delivery_date = ?2 AND status IN ('PAID', 'PREPARING')").bind(now, date).run();
+  return res.meta.changes;
+}
+
+/** Rewrite an order's details and items. Guarded on status so an order that has just left on a van is not changed. */
+export async function updateOrder(db: D1Database, id: number, c: OrderChanges, now = new Date().toISOString()): Promise<boolean> {
+  const [res] = await db.batch([
+    db
+      .prepare(
+        `UPDATE orders SET customer_email = ?1, recipient_name = ?2, recipient_phone = ?3, address_line1 = ?4, address_line2 = ?5, postcode = ?6,
+           delivery_date = ?7, slot = ?8, gift_message = ?9, total_pence = ?10, updated_at = ?11,
+           lat = CASE WHEN ?12 = 1 THEN NULL ELSE lat END, lng = CASE WHEN ?12 = 1 THEN NULL ELSE lng END
+         WHERE id = ?13 AND status IN ('PAID', 'PREPARING', 'READY')`,
+      )
+      .bind(c.customerEmail, c.recipientName, c.recipientPhone, c.addressLine1, c.addressLine2, c.postcode, c.deliveryDate, c.slot, c.giftMessage, c.totalPence, now, c.clearLocation ? 1 : 0, id),
+    db.prepare("DELETE FROM order_lines WHERE order_id = ?1 AND EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status IN ('PAID', 'PREPARING', 'READY'))").bind(id),
+    ...c.lines.map((l) =>
+      db
+        .prepare("INSERT INTO order_lines (order_id, product_name, variant, quantity, unit_price_pence) SELECT id, ?2, '', ?3, ?4 FROM orders WHERE id = ?1 AND status IN ('PAID', 'PREPARING', 'READY')")
+        .bind(id, l.productName, l.quantity, l.unitPricePence),
+    ),
+  ]);
+  return (res?.meta.changes ?? 0) === 1;
+}
+
+/** Delete orders with their items and route stops. Orders on the road right now are kept. Returns how many went. */
+export async function deleteOrders(db: D1Database, where: { id: number } | { customerEmail: string }): Promise<number> {
+  const [column, value] = 'id' in where ? ['id', where.id] : ['customer_email', where.customerEmail];
+  const target = `SELECT id FROM orders WHERE ${column} = ?1 AND status <> 'OUT_FOR_DELIVERY'`;
+  const [, , res] = await db.batch([
+    db.prepare(`DELETE FROM route_stops WHERE order_id IN (${target})`).bind(value),
+    db.prepare(`DELETE FROM order_lines WHERE order_id IN (${target})`).bind(value),
+    db.prepare(`DELETE FROM orders WHERE ${column} = ?1 AND status <> 'OUT_FOR_DELIVERY'`).bind(value),
+  ]);
+  return res?.meta.changes ?? 0;
+}
+
+/** Move every order from one customer email to another (typo fix or merge). Returns orders moved. */
+export async function renameCustomer(db: D1Database, from: string, to: string, now = new Date().toISOString()): Promise<number> {
+  const res = await db.prepare('UPDATE orders SET customer_email = ?1, updated_at = ?2 WHERE customer_email = ?3').bind(to, now, from).run();
   return res.meta.changes;
 }

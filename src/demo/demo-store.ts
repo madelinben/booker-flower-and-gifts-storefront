@@ -5,6 +5,7 @@ import { DELIVERY_SLOTS } from '~/domain/delivery/delivery-rules';
 import { ORDER_SOURCES, ORDER_STATUSES } from '~/domain/order/order-status';
 import { BREAK_KINDS } from '~/domain/route/day-plan';
 import { VEHICLE_CLASSES } from '~/domain/route/driver-hours';
+import { CHECK_RESULTS } from '~/domain/route/vehicle-check';
 import { londonNow } from '~/utilities/london-now';
 
 const KEY = 'booker-demo-v2';
@@ -36,6 +37,7 @@ const stateSchema = z.object({
       z.object({ type: z.literal('stop'), id: z.number(), orderId: z.number(), status: stopStatus, note: z.string() }),
       z.object({ type: z.literal('break'), id: z.number(), kind: z.enum(BREAK_KINDS), minutes: z.number(), placeId: z.number().nullable() }),
     ])),
+    vehicleCheck: z.object({ completedAt: z.string(), driverEmail: z.string().nullable(), results: z.record(z.string(), z.enum(CHECK_RESULTS)), notes: z.string() }).nullable().default(null),
   })),
   staff: z.array(z.object({ email: z.string(), role: z.enum(['admin', 'driver']), active: z.boolean() })),
 });

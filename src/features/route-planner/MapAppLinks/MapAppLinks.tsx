@@ -1,6 +1,6 @@
 import { appleMapsDirections, appleMapsTo, geoUri, googleMapsDirections, googleMapsTo, wazeTo, type MapPoint } from '~/utilities/map-links';
 
-const LINK = 'inline-flex min-h-10 items-center border-2 border-foreground bg-background px-3 text-xs font-bold uppercase shadow-[2px_2px_0_var(--foreground)] hover:bg-blush';
+const LINK = 'inline-flex min-h-10 items-center border-2 border-foreground bg-background px-3 text-xs font-bold uppercase hover:bg-blush';
 
 /** Send a whole sub-route to a navigation app. Waze only takes one destination, so it gets the first stop. */
 export function SubRouteLinks({ origin, stops, destination, name }: { origin: MapPoint; stops: MapPoint[]; destination: MapPoint; name: string }) {

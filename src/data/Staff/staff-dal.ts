@@ -20,3 +20,7 @@ export async function upsertStaff(db: D1Database, email: string, role: StaffRole
     .bind(email.toLowerCase(), role, active ? 1 : 0)
     .run();
 }
+
+export async function deleteStaff(db: D1Database, email: string): Promise<void> {
+  await db.prepare('DELETE FROM staff WHERE email = ?1').bind(email.toLowerCase()).run();
+}

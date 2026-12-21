@@ -118,7 +118,7 @@ export function OsmMap({ markers, paths, selectedId, onSelect, height = 420, lab
               aria-label={m.title}
               aria-pressed={selected}
               onClick={() => onSelect?.(m.id)}
-              className={`absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center border-2 border-foreground text-xs font-extrabold ${TONE[m.tone]} ${selected ? 'z-10 scale-125 shadow-[3px_3px_0_var(--foreground)]' : ''}`}
+              className={`absolute flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center border-2 border-foreground text-xs font-extrabold ${TONE[m.tone]} ${selected ? 'z-10 scale-125' : ''}`}
               style={{ left: q.x, top: q.y }}
             >
               {m.label}
