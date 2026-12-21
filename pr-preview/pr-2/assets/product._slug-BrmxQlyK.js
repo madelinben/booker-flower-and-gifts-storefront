@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-BkSabwWG.js";import{t}from"./link-D2eHODGj.js";var n=e(),r=()=>(0,n.jsxs)(`p`,{className:`mx-auto max-w-6xl px-4 py-20`,children:[`That product could not be found. `,(0,n.jsx)(t,{to:`/flowers`,className:`underline`,children:`Browse all flowers`}),`.`]});export{r as notFoundComponent};
