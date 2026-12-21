@@ -6,13 +6,7 @@ import { isDeliverablePostcode, isSlotAvailable, SLOT_FEE_PENCE, SLOT_LABEL } fr
 import { requireSetting } from '~/services/environment/require-setting';
 import { getServerEnvironment, type ServerEnvironment } from '~/services/environment/server-environment';
 import { createStripeSession } from '~/services/payments/stripe';
-
-function londonNow(): { date: string; hour: number; weekday: number } {
-  const now = new Date();
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false, weekday: 'short' }).formatToParts(now).map((p) => [p.type, p.value]));
-  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday);
-  return { date: now.toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), hour: Number(parts.hour) % 24, weekday };
-}
+import { londonNow } from '~/utilities/london-now';
 
 async function loadVariants(db: D1Database, ids: number[]): Promise<Map<number, PricedVariant>> {
   const marks = ids.map((_, i) => `?${i + 1}`).join(',');

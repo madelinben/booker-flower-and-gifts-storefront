@@ -2,7 +2,8 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { getOrder, listOrders, setOrderCoordinates, updateOrderStatus } from '~/data/Order/order-dal';
 import { completeStop, createRoute, getRoute, getStop, listRoutes, saveLayout } from '~/data/Route/route-dal';
-import { planRoute, splitEvenly, type RouteItem } from '~/domain/route/route-planner';
+import { replanLayout } from '~/domain/route/replan-route';
+import { planRoute, type RouteItem } from '~/domain/route/route-planner';
 import { requireStaff } from '~/services/auth/current-staff';
 import { requireSetting } from '~/services/environment/require-setting';
 import { getServerEnvironment } from '~/services/environment/server-environment';
@@ -88,15 +89,7 @@ export const optimiseRoute = createServerFn({ method: 'POST' })
   .validator(z.object({ routeId: z.number().int(), sections: z.number().int().min(1).max(10) }))
   .handler(async ({ data }) => {
     const { env, route } = await ownRoute(data.routeId);
-    const done = route.stops.filter((s) => s.status !== 'PENDING');
-    const pending = route.stops.filter((s) => s.status === 'PENDING' && s.lat !== null && s.lng !== null);
-    const start = done.length ? { lat: done[done.length - 1].lat ?? route.startLat, lng: done[done.length - 1].lng ?? route.startLng } : { lat: route.startLat, lng: route.startLng };
-    const order = planRoute(start, pending.map((s) => ({ lat: s.lat!, lng: s.lng! })), { lat: route.endLat, lng: route.endLng }).map((i) => pending[i]);
-    const items: RouteItem[] = done.map((s) => ({ type: 'stop', id: s.id }));
-    splitEvenly(order, data.sections).forEach((chunk, i) => {
-      if (i > 0) items.push({ type: 'break' });
-      chunk.forEach((s) => items.push({ type: 'stop', id: s.id }));
-    });
+    const items = replanLayout({ lat: route.startLat, lng: route.startLng }, { lat: route.endLat, lng: route.endLng }, route.stops, data.sections);
     await saveLayout(env.DB, data.routeId, items);
     return { ok: true };
   });

@@ -1,11 +1,14 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { getOrder, insertOrders, listOrders, markDateReady, updateOrderStatus } from '~/data/Order/order-dal';
+import { listRoutes } from '~/data/Route/route-dal';
 import { parseOrdersCsv } from '~/domain/order/csv-orders';
+import { summariseDay } from '~/domain/order/order-dashboard';
 import { ORDER_STATUSES } from '~/domain/order/order-status';
 import { requireStaff } from '~/services/auth/current-staff';
 import { getServerEnvironment } from '~/services/environment/server-environment';
 import { notifyCustomer } from '~/services/notifications/notify-customer';
+import { addDaysIso, londonNow } from '~/utilities/london-now';
 
 export const fetchOrders = createServerFn({ method: 'GET' })
   .validator(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), status: z.enum(ORDER_STATUSES).optional() }))
@@ -52,3 +55,18 @@ export const readyDate = createServerFn({ method: 'POST' })
     await requireStaff('admin');
     return { moved: await markDateReady(getServerEnvironment().DB, data.date) };
   });
+
+/** Admin home: today and tomorrow at a glance, plus failed deliveries that still need a decision. */
+export const fetchDashboard = createServerFn({ method: 'GET' }).handler(async () => {
+  await requireStaff('admin');
+  const db = getServerEnvironment().DB;
+  const today = londonNow().date;
+  const tomorrow = addDaysIso(today, 1);
+  const [todayOrders, tomorrowOrders, failed, routes] = await Promise.all([
+    listOrders(db, { date: today }),
+    listOrders(db, { date: tomorrow }),
+    listOrders(db, { status: 'FAILED' }),
+    listRoutes(db, null, today),
+  ]);
+  return { today: summariseDay(todayOrders, today), tomorrow: summariseDay(tomorrowOrders, tomorrow), routesToday: routes.length, failed };
+});

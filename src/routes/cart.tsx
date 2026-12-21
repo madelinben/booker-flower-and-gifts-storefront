@@ -1,8 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useStore } from '@nanostores/react';
 import { useState } from 'react';
 import { startCheckout } from '~/data/Order/checkout-actions';
 import { DELIVERY_SLOTS, isDeliverablePostcode, SLOT_FEE_PENCE, SLOT_LABEL } from '~/domain/delivery/delivery-rules';
+import { IS_DEMO } from '~/features/demo-mode/is-demo';
 import { pounds, todayIso } from '~/features/format';
 import { $cart, setQuantity } from '~/stores/cart-store';
 
@@ -39,7 +40,7 @@ function Cart() {
     }
   }
 
-  if (cart.length === 0) return <p className="mx-auto max-w-6xl px-4 py-20 text-lg">Your basket is empty. <a href="/flowers" className="underline">Browse flowers</a>.</p>;
+  if (cart.length === 0) return <p className="mx-auto max-w-6xl px-4 py-20 text-lg">Your basket is empty. <Link to="/flowers" className="underline">Browse flowers</Link>.</p>;
   return (
     <section className="mx-auto grid max-w-6xl gap-12 px-4 py-10 lg:grid-cols-5">
       <div className="lg:col-span-2">
@@ -60,6 +61,7 @@ function Cart() {
       </div>
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-brass/60 bg-white/60 p-6 lg:col-span-3">
         <h2 className="text-3xl text-primary">Delivery details</h2>
+        {IS_DEMO && <p className="border-2 border-foreground bg-blush p-3 text-sm">Test checkout: use made-up details, for example Harry Potter, 4 Privet Drive, L18 0HP. Nothing is charged and the order stays in this browser.</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm">Recipient name<input name="recipientName" required autoComplete="off" className={field} /></label>
           <label className="text-sm">Recipient phone<input name="recipientPhone" type="tel" autoComplete="off" className={field} /></label>
@@ -82,7 +84,7 @@ function Cart() {
         <label className="block text-sm">Gift message<textarea name="giftMessage" rows={3} maxLength={300} className={field} /></label>
         <label className="block text-sm">Your email (for order updates)<input name="customerEmail" type="email" required className={field} /></label>
         {error && <p role="alert" className="text-sm text-accent">{error}</p>}
-        <button disabled={busy || postcodeBad} className="min-h-12 rounded-full bg-accent px-10 text-sm tracking-widest text-white uppercase hover:bg-primary disabled:opacity-50">{busy ? 'Starting checkout…' : 'Pay securely with Stripe'}</button>
+        <button disabled={busy || postcodeBad} className="min-h-12 rounded-full bg-accent px-10 text-sm tracking-widest text-white uppercase hover:bg-primary disabled:opacity-50">{busy ? 'Starting checkout…' : IS_DEMO ? 'Place test order (no payment)' : 'Pay securely with Stripe'}</button>
       </form>
     </section>
   );

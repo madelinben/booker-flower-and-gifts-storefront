@@ -1,21 +1,19 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/cormorant-garamond';
-@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 @import '@fontsource-variable/jost';
 
-/* Palette: cream paper, deep botanical green, blush + rose petals, red-spotted awning accent, brass hairlines. */
+/* Brutalist primary colours: white boxes, black rules, blue / red / yellow blocks. Token names kept so every class still resolves. */
 :root {
-  --background: #fbf7f2;
-  --foreground: #1f2f27;
-  --muted: #6b7a70;
-  --primary: #1f3a2e;
-  --primary-foreground: #fbf7f2;
-  --accent: #b3202a;
-  --blush: #f3dcd6;
-  --rose: #c9707a;
-  --sage: #cfd9c8;
-  --brass: #b8935a;
-  --border: #e6dccf;
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --muted: #4a4a4a;
+  --primary: #1d3fe0;
+  --primary-foreground: #ffffff;
+  --accent: #e1251b;
+  --blush: #ffd400;
+  --rose: #e1251b;
+  --sage: #ffd400;
+  --brass: #0a0a0a;
+  --border: #0a0a0a;
 }
 
 @theme inline {
@@ -30,13 +28,20 @@
   --color-sage: var(--sage);
   --color-brass: var(--brass);
   --color-border: var(--border);
-  --font-display: 'Cormorant Garamond Variable', Georgia, serif;
+  --font-display: 'Jost Variable', system-ui, sans-serif;
   --font-sans: 'Jost Variable', system-ui, sans-serif;
 }
 
 html { background: var(--background); color: var(--foreground); font-family: var(--font-sans); scroll-behavior: smooth; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.05; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.font-display { font-style: normal; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Blocky: square corners and heavier rules everywhere, so boxes read as boxes. */
+[class*='rounded'] { border-radius: 0; }
+.border { border-width: 2px; }
+.border-t { border-top-width: 2px; }
+.border-b { border-bottom-width: 2px; }
 
 /* Red-spotted awning edge: scalloped strip of spots, echoes the shop front. */
 .awning {
@@ -44,14 +49,19 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing:
   background: radial-gradient(circle at 10px 0, var(--accent) 6px, transparent 6.5px) 0 0 / 20px 14px repeat-x, var(--background);
 }
 .hairline { border-color: var(--brass); }
-.bloom { background:
-  radial-gradient(circle at 30% 35%, var(--rose) 0 18%, transparent 19%),
-  radial-gradient(circle at 62% 55%, #e9a9a9 0 22%, transparent 23%),
-  radial-gradient(circle at 45% 70%, var(--sage) 0 20%, transparent 21%),
-  var(--blush); }
+.bloom {
+  border: 2px solid var(--foreground);
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 38% 46% no-repeat,
+    linear-gradient(var(--primary), var(--primary)) 100% 100% / 52% 40% no-repeat,
+    linear-gradient(var(--foreground), var(--foreground)) 38% 0 / 2px 100% no-repeat,
+    linear-gradient(var(--foreground), var(--foreground)) 0 46% / 100% 2px no-repeat,
+    var(--blush);
+}
+.lift { border: 2px solid var(--foreground); padding: 0.75rem; box-shadow: 4px 4px 0 var(--foreground); }
 @media (prefers-reduced-motion: no-preference) {
-  .lift { transition: transform .4s ease, box-shadow .4s ease; }
-  .lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px rgb(31 58 46 / .45); }
+  .lift { transition: transform .12s ease, box-shadow .12s ease; }
+  .lift:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--foreground); }
 }
 
 /* Ladybird settles on the hero arch, then idles with a tiny wiggle. */
@@ -59,4 +69,11 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing:
   .ladybird { animation: settle 1.4s .3s cubic-bezier(.2,.8,.2,1) both, wiggle 6s 2s ease-in-out infinite; }
   @keyframes settle { from { transform: translate(-90px, 40px) rotate(-60deg); opacity: 0 } }
   @keyframes wiggle { 0%, 88%, 100% { translate: 0 0 } 92% { translate: 3px -2px } 96% { translate: -2px 1px } }
+}
+
+/* Demo build only (DemoOverlay): hazard stripe above the banner and a faint repeating TEST DATA watermark. */
+.demo-hazard { border-top: 10px solid; border-image: repeating-linear-gradient(-45deg, var(--foreground) 0 14px, var(--blush) 14px 28px) 10; }
+.demo-watermark {
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='200'%3E%3Ctext x='20' y='120' transform='rotate(-24 160 100)' font-family='system-ui,sans-serif' font-size='34' font-weight='800' fill='%23000'%3ETEST DATA%3C/text%3E%3C/svg%3E");
 }

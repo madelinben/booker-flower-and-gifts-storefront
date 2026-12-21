@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchRoute, finishStop, optimiseRoute, saveRouteLayout } from '~/data/Route/route-actions';
 import type { RouteDetail, Stop } from '~/data/Route/route-dal';
 import { assignSections, type RouteItem } from '~/domain/route/route-planner';
+import { IS_DEMO } from '~/features/demo-mode/is-demo';
+import { RouteSketch } from '~/features/demo-mode/RouteSketch/RouteSketch';
 import { directionsUrl } from '~/services/maps/google-maps';
 
 export const Route = createFileRoute('/driver/route/$id')({
@@ -52,7 +54,7 @@ function RoutePage() {
   return (
     <section className="mt-6">
       <h1 className="text-4xl text-primary">Route {route.id} · {route.routeDate}</h1>
-      <img src={`/api/route-map?id=${route.id}`} alt={`Map of route from ${route.startLabel} through ${route.stops.length} stops to ${route.endLabel}`} className="mt-4 w-full rounded-2xl border border-border bg-blush/40" />
+      {IS_DEMO ? <RouteSketch route={route} /> : <img src={`/api/route-map?id=${route.id}`} alt={`Map of route from ${route.startLabel} through ${route.stops.length} stops to ${route.endLabel}`} className="mt-4 w-full rounded-2xl border border-border bg-blush/40" />}
       <div className="mt-4 flex flex-wrap gap-2">
         <button className="min-h-11 rounded-full border border-brass px-4 text-sm hover:border-accent" onClick={async () => { await optimiseRoute({ data: { routeId: route.id, sections: sectionCount } }); await router.invalidate(); }}>Re-plan shortest route</button>
         <button className="min-h-11 rounded-full border border-brass px-4 text-sm hover:border-accent" onClick={() => void persist([...rows, { key: `break-new-${Date.now()}`, item: { type: 'break' } }])}>+ Section break</button>
@@ -147,7 +149,7 @@ function StopCard({ stop, number, route, onChanged }: { stop: Stop; number?: { s
           {!done && (
             <>
               <label className="block">Note for the customer / shop<textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} className="mt-1 block w-full rounded border border-border bg-white p-2" /></label>
-              <label className="block">Photo (doorstep / left with neighbour)<input type="file" accept="image/*" capture="environment" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="mt-1 block min-h-11" /></label>
+              {IS_DEMO ? <p className="text-xs text-muted">Delivery photos are switched off in the demo.</p> : <label className="block">Photo (doorstep / left with neighbour)<input type="file" accept="image/*" capture="environment" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="mt-1 block min-h-11" /></label>}
               {error && <p role="alert" className="text-accent">{error}</p>}
               <div className="flex gap-2">
                 <button disabled={busy} onClick={() => void finish('DELIVERED')} className="min-h-12 flex-1 rounded-full bg-primary text-primary-foreground disabled:opacity-50">Delivered</button>

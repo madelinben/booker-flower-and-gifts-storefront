@@ -22,3 +22,10 @@ Header row: `external_ref, customer_email, recipient_name, recipient_phone, addr
 - No daily cron yet: add a Workers cron trigger that calls the same insert function as the CSV import.
 - Single depot for start/end (from `DEPOT_*`).
 - No Playwright e2e yet; D1 behaviour is covered by `tests/dal.test.ts`.
+
+## Public demo (GitHub Pages)
+A static build of the same app for the owner's portfolio, with made-up data only. `.github/workflows/pages.yml` builds it with `DEMO_BASE` (the Pages sub-path) and `VITE_DEMO=1`:
+- `vite.config.ts` swaps each `~/data/*/*-actions` module (and `fetch-staff`) for the same-named file in `src/demo/`, with the same exports. They run the real domain rules (`canTransition`, `priceCart`, `planRoute`, CSV parser) against an in-browser store (`demo-store.ts`, `localStorage`, reseeded daily). No D1, R2, Stripe, Google or Resend calls; server routes never run.
+- Test data (`demo-seed.ts`) is Harry Potter themed: fictional names and addresses on fake `HP`/`WZ` postcodes, `.test` emails, Ofcom drama-range phone numbers, `TEST-` order refs.
+- `IS_DEMO` (`features/demo-mode/is-demo.ts`) shows the hazard banner, corner badge and TEST DATA watermark, swaps the shop address for a fictional one, replaces the Static Map with an SVG sketch, hides photo upload and relabels checkout. It is a build-time constant, so none of this ships in the production Worker.
+- No sign-in: everyone is the demo admin, so `/admin` (dashboard) and `/driver` are open.

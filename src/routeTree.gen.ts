@@ -28,6 +28,7 @@ import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as DriverIndexRouteImport } from './routes/driver/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as PhotosSplatRouteImport } from './routes/photos.$'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as DriverRouteIdRouteImport } from './routes/driver/route.$id'
@@ -127,6 +128,11 @@ const DriverIndexRoute = DriverIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DriverRoute,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const PhotosSplatRoute = PhotosSplatRouteImport.update({
   id: '/photos/$',
   path: '/photos/$',
@@ -165,11 +171,12 @@ export interface FileRoutesByFullPath {
   '/photos/$': typeof PhotosSplatRoute
   '/product/$slug': typeof ProductSlugRoute
   '/driver/': typeof DriverIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/driver/route/$id': typeof DriverRouteIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/admin': typeof AdminIndexRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/delivery': typeof DeliveryRoute
@@ -213,6 +220,7 @@ export interface FileRoutesById {
   '/photos/$': typeof PhotosSplatRoute
   '/product/$slug': typeof ProductSlugRoute
   '/driver/': typeof DriverIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/driver/route/$id': typeof DriverRouteIdRoute
 }
 export interface FileRouteTypes {
@@ -239,6 +247,7 @@ export interface FileRouteTypes {
     | '/photos/$'
     | '/product/$slug'
     | '/driver/'
+    | '/admin/'
     | '/driver/route/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -286,6 +295,7 @@ export interface FileRouteTypes {
     | '/photos/$'
     | '/product/$slug'
     | '/driver/'
+    | '/admin/'
     | '/driver/route/$id'
   fileRoutesById: FileRoutesById
 }
@@ -436,6 +446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/driver/': {
       id: '/driver/'
       path: '/'
@@ -468,6 +485,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminIndexRoute: typeof AdminIndexRoute
   AdminImportRoute: typeof AdminImportRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
@@ -475,6 +493,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminIndexRoute: AdminIndexRoute,
   AdminImportRoute: AdminImportRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,

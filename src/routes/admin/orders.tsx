@@ -7,6 +7,7 @@ import { SLOT_LABEL } from '~/domain/delivery/delivery-rules';
 import { ORDER_STATUS_LABEL, ORDER_STATUSES } from '~/domain/order/order-status';
 import { nextStatuses } from '~/domain/order/order-transitions';
 import { pounds } from '~/features/format';
+import { StatusPill } from '~/features/order-dashboard/StatusPill/StatusPill';
 
 const search = z.object({ date: z.string().optional(), status: z.enum(ORDER_STATUSES).optional() });
 
@@ -56,7 +57,7 @@ function Orders() {
             {orders.map((o) => (
               <tr key={o.id} className="cursor-pointer border-b border-border hover:bg-blush/40" onClick={() => void show(o.id)}>
                 <td className="py-3"><button className="min-h-10 underline">{o.externalRef}</button></td>
-                <td>{o.deliveryDate}</td><td>{o.recipientName}</td><td>{o.postcode}</td><td>{SLOT_LABEL[o.slot]}</td><td>{pounds(o.totalPence)}</td><td>{ORDER_STATUS_LABEL[o.status]}</td>
+                <td>{o.deliveryDate}</td><td>{o.recipientName}</td><td>{o.postcode}</td><td>{SLOT_LABEL[o.slot]}</td><td>{pounds(o.totalPence)}</td><td><StatusPill status={o.status} /></td>
               </tr>
             ))}
             {orders.length === 0 && <tr><td colSpan={7} className="py-8 text-center text-muted">No orders. Import a CSV or change the filters.</td></tr>}

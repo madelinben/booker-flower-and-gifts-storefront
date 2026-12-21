@@ -1,0 +1,67 @@
+name: Demo on GitHub Pages
+
+# Public demo with Harry Potter themed test data (src/demo). main -> site root; PRs labelled `preview` -> pr-preview/pr-N/.
+# GitHub Pages source: Deploy from a branch, gh-pages, / (root).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [labeled, unlabeled, synchronize, reopened, closed]
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  demo:
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && (contains(github.event.pull_request.labels.*.name, 'preview') || github.event.action == 'closed' || github.event.action == 'unlabeled'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decide
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then echo "base=/${{ github.event.repository.name }}/" >> "$GITHUB_OUTPUT"; echo "kind=main" >> "$GITHUB_OUTPUT";
+          elif [ "${{ github.event.action }}" = "closed" ] || [ "${{ github.event.action }}" = "unlabeled" ]; then echo "kind=remove" >> "$GITHUB_OUTPUT";
+          else echo "base=/${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.pull_request.number }}/" >> "$GITHUB_OUTPUT"; echo "kind=preview" >> "$GITHUB_OUTPUT"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.mode.outputs.kind != 'remove'
+      - uses: actions/setup-node@v4
+        if: steps.mode.outputs.kind != 'remove'
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.mode.outputs.kind != 'remove'
+      - name: Build demo
+        if: steps.mode.outputs.kind != 'remove'
+        env:
+          DEMO_BASE: ${{ steps.mode.outputs.base }}
+          VITE_DEMO: '1'
+        run: |
+          pnpm build
+          cd dist/client
+          [ -f index.html ] || cp _shell.html index.html
+          # GitHub Pages has no rewrites: give every static route its own copy of the app shell.
+          for route in flowers delivery contact cart thanks admin admin/orders admin/import admin/products admin/staff driver; do
+            mkdir -p "$route" && cp index.html "$route/index.html"
+          done
+          cp index.html 404.html
+          touch .nojekyll
+      - name: Publish site
+        if: steps.mode.outputs.kind == 'main'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: dist/client
+          branch: gh-pages
+          clean-exclude: pr-preview/
+      - name: Publish or remove preview
+        if: steps.mode.outputs.kind != 'main'
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: dist/client
+          action: ${{ steps.mode.outputs.kind == 'remove' && 'remove' || 'deploy' }}
