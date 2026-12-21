@@ -27,3 +27,8 @@ export const startCheckout = async ({ data }: { data: CheckoutRequest }) => {
   }]);
   return { url: `${import.meta.env.BASE_URL}thanks` } as const;
 };
+
+/** The Stripe webhook route imports this; the static demo has no webhook, so it never runs. */
+export async function completePendingCheckout(): Promise<'unknown'> {
+  return 'unknown';
+}
