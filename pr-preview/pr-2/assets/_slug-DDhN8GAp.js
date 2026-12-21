@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-BkSabwWG.js";var t=e(),n=()=>(0,t.jsx)(`p`,{className:`mt-6`,children:`This product no longer exists.`});export{n as notFoundComponent};

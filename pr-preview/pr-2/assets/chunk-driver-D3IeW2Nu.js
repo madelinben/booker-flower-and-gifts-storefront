@@ -1,0 +1,1 @@
+import{t as e}from"./chunk-jsx-runtime-BkSabwWG.js";import{E as t,O as n}from"./index-s7_rSFN-.js";import{t as r}from"./chunk-StaffBar-qiFKfpPy.js";var i=e();function a(){let{staff:e}=t.useRouteContext();return(0,i.jsxs)(`div`,{className:`mx-auto max-w-6xl px-4 py-6`,children:[(0,i.jsx)(r,{staff:e}),(0,i.jsx)(n,{})]})}export{a as component};

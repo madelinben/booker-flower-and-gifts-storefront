@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-BkSabwWG.js";var t=e(),n=()=>(0,t.jsx)(`p`,{className:`mt-6`,children:`This person is not on the staff list.`});export{n as notFoundComponent};
