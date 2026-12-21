@@ -80,11 +80,11 @@ export const fetchDashboard = async () => {
 
 export const createOrder = async ({ data }: { data: ManualOrderInput }) => {
   const parsed = manualOrderSchema.safeParse(data);
-  if (!parsed.success) return { error: 'Please check the order details.' } as const;
+  if (!parsed.success) return { reference: null, error: 'Please check the order details.' };
   const prices = new Map(readDemo().products.filter((p) => p.published).flatMap((p) => p.variants.map((v) => [v.id, { productName: p.name, label: v.label, pricePence: v.pricePence }] as const)));
   const reference = `TEST-MAN-${updateDemo((_, takeId) => takeId())}`;
   const built = buildManualOrder(parsed.data, prices, reference, londonNow());
-  if ('error' in built) return { error: built.error } as const;
+  if ('error' in built) return { reference: null, error: built.error };
   addDemoOrders('manual', [built.order]);
-  return { reference } as const;
+  return { reference, error: null };
 };

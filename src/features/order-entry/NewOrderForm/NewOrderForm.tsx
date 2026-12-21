@@ -28,7 +28,7 @@ export function NewOrderForm({ variants, onCreated }: { variants: OrderableVaria
         customerEmail: s('customerEmail'), recipientName: s('recipientName'), recipientPhone: s('recipientPhone'), addressLine1: s('addressLine1'), addressLine2: s('addressLine2'),
         postcode: s('postcode'), deliveryDate: s('deliveryDate'), slot, giftMessage: s('giftMessage'), lines,
       } });
-      if ('error' in res) setError(res.error);
+      if (res.reference === null) setError(res.error ?? 'Could not save the order.');
       else { form.reset(); setLines([{ variantId: variants[0]?.variantId ?? 0, quantity: 1 }]); onCreated(res.reference); }
     } catch {
       setError('Could not save the order. Check the details and try again.');

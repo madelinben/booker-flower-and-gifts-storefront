@@ -81,7 +81,7 @@ export const createOrder = createServerFn({ method: 'POST' })
     const db = getServerEnvironment().DB;
     const reference = `MAN-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const built = buildManualOrder(data, await getVariantPrices(db, data.lines.map((l) => l.variantId)), reference, londonNow());
-    if ('error' in built) return { error: built.error } as const;
+    if ('error' in built) return { reference: null, error: built.error };
     await insertOrders(db, 'manual', [built.order]);
-    return { reference } as const;
+    return { reference, error: null };
   });
