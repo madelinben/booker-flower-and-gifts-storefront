@@ -16,6 +16,9 @@ export default defineConfig(({ mode }) => {
   const demoBase = loadEnv(mode, '.', 'DEMO_').DEMO_BASE;
   return {
     base: demoBase || '/',
+    // GitHub Pages runs Jekyll unless the site root has .nojekyll, and Jekyll drops files starting with "_" (dynamic
+    // routes such as `$id.tsx` build to `_id-*.js`). PR previews live in a sub-folder, so prefix every demo chunk.
+    ...(demoBase ? { build: { rollupOptions: { output: { chunkFileNames: 'assets/chunk-[name]-[hash].js' } } } } : {}),
     resolve: {
       alias: [
         ...(demoBase ? [{ find: DEMO_ACTIONS, replacement: `${SOURCE}/demo/$1.ts` }, { find: 'cloudflare:workers', replacement: `${SOURCE}/demo/cloudflare-workers.ts` }] : []),
