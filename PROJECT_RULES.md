@@ -1,6 +1,6 @@
 # booker-flowers-storefront — agent entry
 
-Storefront, admin dashboard and delivery-driver portal for Booker Flowers & Gifts (Liverpool florist with its own vans). One TanStack Start app on Cloudflare Workers (D1 + R2).
+Staff delivery manager (admin dashboard and driver route planner) for Booker Flowers & Gifts (Liverpool florist with its own vans). One TanStack Start app on Cloudflare Workers (D1 + R2).
 
 This file is a pointer only. Every rule and doc lives in `.cursor/rules/` and `docs/`; the same text is written to `CLAUDE.md` (Claude Code), `AGENTS.md` (Codex + generic agents) and `PROJECT_RULES.md` (v0). Never add rules here — add them under `.cursor/rules/`. `pnpm check` fails if the three copies differ.
 

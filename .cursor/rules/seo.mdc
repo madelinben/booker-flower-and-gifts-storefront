@@ -1,12 +1,10 @@
 ---
-description: SEO for public storefront pages
+description: Indexing for a staff-only app
 alwaysApply: true
 ---
 
 # SEO
 
-Every public route sets `head()` with a unique `<title>` (≤ 60 chars, ends ` | Booker Flowers & Gifts`) and a meta description (≤ 160). One `<h1>` per page. Images have meaningful `alt` (decorative: `alt=""` / `aria-hidden`).
+Staff-only app: nothing is indexed. The root `head()` sets `robots: noindex, nofollow` for every page.
 
-Not indexed: `/admin`, `/driver`, `/cart`, `/thanks`, `/auth`, `/api`, `/photos` (`robots` noindex in `head()`; add `robots.txt` disallows when that file exists).
-
-TODO when content is real: LocalBusiness + Florist JSON-LD on `/contact`, Product JSON-LD on `/product/$slug`, `sitemap.xml`, Open Graph image.
+Every route sets `head()` with a unique `<title>` (≤ 60 chars, ends ` | Booker Flowers & Gifts`). One `<h1>` per page. Images have meaningful `alt` (decorative: `alt=""` / `aria-hidden`).

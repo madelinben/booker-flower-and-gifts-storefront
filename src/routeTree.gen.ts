@@ -11,26 +11,28 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as CartRouteImport } from './routes/cart'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as DriverRouteImport } from './routes/driver'
-import { Route as FlowersRouteImport } from './routes/flowers'
-import { Route as ThanksRouteImport } from './routes/thanks'
 import { Route as AdminImportRouteImport } from './routes/admin/import'
-import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
-import { Route as AdminProductsRouteImport } from './routes/admin/products'
-import { Route as AdminStaffRouteImport } from './routes/admin/staff'
 import { Route as ApiRouteMapRouteImport } from './routes/api/route-map'
 import { Route as ApiStopPhotoRouteImport } from './routes/api/stop-photo'
-import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe-webhook'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
-import { Route as DriverIndexRouteImport } from './routes/driver/index'
 import { Route as PhotosSplatRouteImport } from './routes/photos.$'
-import { Route as ProductSlugRouteImport } from './routes/product.$slug'
+import { Route as DriverIndexRouteImport } from './routes/driver/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminCustomersEmailRouteImport } from './routes/admin/customers/$email'
+import { Route as AdminFleetPlacesIdRouteImport } from './routes/admin/fleet/places.$id'
+import { Route as AdminFleetVansIdRouteImport } from './routes/admin/fleet/vans.$id'
+import { Route as AdminOrdersIdRouteImport } from './routes/admin/orders/$id'
+import { Route as AdminProductsSlugRouteImport } from './routes/admin/products/$slug'
+import { Route as AdminStaffEmailRouteImport } from './routes/admin/staff/$email'
 import { Route as DriverRouteIdRouteImport } from './routes/driver/route.$id'
+import { Route as AdminCustomersIndexRouteImport } from './routes/admin/customers/index'
+import { Route as AdminFleetIndexRouteImport } from './routes/admin/fleet/index'
+import { Route as AdminOrdersIndexRouteImport } from './routes/admin/orders/index'
+import { Route as AdminProductsIndexRouteImport } from './routes/admin/products/index'
+import { Route as AdminStaffIndexRouteImport } from './routes/admin/staff/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,54 +44,14 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CartRoute = CartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DeliveryRoute = DeliveryRouteImport.update({
-  id: '/delivery',
-  path: '/delivery',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DriverRoute = DriverRouteImport.update({
   id: '/driver',
   path: '/driver',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FlowersRoute = FlowersRouteImport.update({
-  id: '/flowers',
-  path: '/flowers',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ThanksRoute = ThanksRouteImport.update({
-  id: '/thanks',
-  path: '/thanks',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminImportRoute = AdminImportRouteImport.update({
   id: '/import',
   path: '/import',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminOrdersRoute = AdminOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminProductsRoute = AdminProductsRouteImport.update({
-  id: '/products',
-  path: '/products',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminStaffRoute = AdminStaffRouteImport.update({
-  id: '/staff',
-  path: '/staff',
   getParentRoute: () => AdminRoute,
 } as any)
 const ApiRouteMapRoute = ApiRouteMapRouteImport.update({
@@ -100,11 +62,6 @@ const ApiRouteMapRoute = ApiRouteMapRouteImport.update({
 const ApiStopPhotoRoute = ApiStopPhotoRouteImport.update({
   id: '/api/stop-photo',
   path: '/api/stop-photo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
-  id: '/api/stripe-webhook',
-  path: '/api/stripe-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -122,190 +79,248 @@ const AuthLogoutRoute = AuthLogoutRouteImport.update({
   path: '/auth/logout',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DriverIndexRoute = DriverIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DriverRoute,
-} as any)
 const PhotosSplatRoute = PhotosSplatRouteImport.update({
   id: '/photos/$',
   path: '/photos/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProductSlugRoute = ProductSlugRouteImport.update({
-  id: '/product/$slug',
-  path: '/product/$slug',
-  getParentRoute: () => rootRouteImport,
+const DriverIndexRoute = DriverIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DriverRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCustomersEmailRoute = AdminCustomersEmailRouteImport.update({
+  id: '/customers/$email',
+  path: '/customers/$email',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFleetPlacesIdRoute = AdminFleetPlacesIdRouteImport.update({
+  id: '/fleet/places/$id',
+  path: '/fleet/places/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFleetVansIdRoute = AdminFleetVansIdRouteImport.update({
+  id: '/fleet/vans/$id',
+  path: '/fleet/vans/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrdersIdRoute = AdminOrdersIdRouteImport.update({
+  id: '/orders/$id',
+  path: '/orders/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProductsSlugRoute = AdminProductsSlugRouteImport.update({
+  id: '/products/$slug',
+  path: '/products/$slug',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStaffEmailRoute = AdminStaffEmailRouteImport.update({
+  id: '/staff/$email',
+  path: '/staff/$email',
+  getParentRoute: () => AdminRoute,
 } as any)
 const DriverRouteIdRoute = DriverRouteIdRouteImport.update({
   id: '/route/$id',
   path: '/route/$id',
   getParentRoute: () => DriverRoute,
 } as any)
+const AdminCustomersIndexRoute = AdminCustomersIndexRouteImport.update({
+  id: '/customers/',
+  path: '/customers/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFleetIndexRoute = AdminFleetIndexRouteImport.update({
+  id: '/fleet/',
+  path: '/fleet/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrdersIndexRoute = AdminOrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProductsIndexRoute = AdminProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStaffIndexRoute = AdminStaffIndexRouteImport.update({
+  id: '/staff/',
+  path: '/staff/',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
-  '/cart': typeof CartRoute
-  '/contact': typeof ContactRoute
-  '/delivery': typeof DeliveryRoute
   '/driver': typeof DriverRouteWithChildren
-  '/flowers': typeof FlowersRoute
-  '/thanks': typeof ThanksRoute
   '/admin/import': typeof AdminImportRoute
-  '/admin/orders': typeof AdminOrdersRoute
-  '/admin/products': typeof AdminProductsRoute
-  '/admin/staff': typeof AdminStaffRoute
   '/api/route-map': typeof ApiRouteMapRoute
   '/api/stop-photo': typeof ApiStopPhotoRoute
-  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/photos/$': typeof PhotosSplatRoute
-  '/product/$slug': typeof ProductSlugRoute
   '/driver/': typeof DriverIndexRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/customers/$email': typeof AdminCustomersEmailRoute
+  '/admin/fleet/places/$id': typeof AdminFleetPlacesIdRoute
+  '/admin/fleet/vans/$id': typeof AdminFleetVansIdRoute
+  '/admin/orders/$id': typeof AdminOrdersIdRoute
+  '/admin/products/$slug': typeof AdminProductsSlugRoute
+  '/admin/staff/$email': typeof AdminStaffEmailRoute
   '/driver/route/$id': typeof DriverRouteIdRoute
+  '/admin/customers/': typeof AdminCustomersIndexRoute
+  '/admin/fleet/': typeof AdminFleetIndexRoute
+  '/admin/orders/': typeof AdminOrdersIndexRoute
+  '/admin/products/': typeof AdminProductsIndexRoute
+  '/admin/staff/': typeof AdminStaffIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/cart': typeof CartRoute
-  '/contact': typeof ContactRoute
-  '/delivery': typeof DeliveryRoute
-  '/flowers': typeof FlowersRoute
-  '/thanks': typeof ThanksRoute
   '/admin/import': typeof AdminImportRoute
-  '/admin/orders': typeof AdminOrdersRoute
-  '/admin/products': typeof AdminProductsRoute
-  '/admin/staff': typeof AdminStaffRoute
   '/api/route-map': typeof ApiRouteMapRoute
   '/api/stop-photo': typeof ApiStopPhotoRoute
-  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/photos/$': typeof PhotosSplatRoute
-  '/product/$slug': typeof ProductSlugRoute
   '/driver': typeof DriverIndexRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/customers/$email': typeof AdminCustomersEmailRoute
+  '/admin/fleet/places/$id': typeof AdminFleetPlacesIdRoute
+  '/admin/fleet/vans/$id': typeof AdminFleetVansIdRoute
+  '/admin/orders/$id': typeof AdminOrdersIdRoute
+  '/admin/products/$slug': typeof AdminProductsSlugRoute
+  '/admin/staff/$email': typeof AdminStaffEmailRoute
   '/driver/route/$id': typeof DriverRouteIdRoute
+  '/admin/customers': typeof AdminCustomersIndexRoute
+  '/admin/fleet': typeof AdminFleetIndexRoute
+  '/admin/orders': typeof AdminOrdersIndexRoute
+  '/admin/products': typeof AdminProductsIndexRoute
+  '/admin/staff': typeof AdminStaffIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
-  '/cart': typeof CartRoute
-  '/contact': typeof ContactRoute
-  '/delivery': typeof DeliveryRoute
   '/driver': typeof DriverRouteWithChildren
-  '/flowers': typeof FlowersRoute
-  '/thanks': typeof ThanksRoute
   '/admin/import': typeof AdminImportRoute
-  '/admin/orders': typeof AdminOrdersRoute
-  '/admin/products': typeof AdminProductsRoute
-  '/admin/staff': typeof AdminStaffRoute
   '/api/route-map': typeof ApiRouteMapRoute
   '/api/stop-photo': typeof ApiStopPhotoRoute
-  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/photos/$': typeof PhotosSplatRoute
-  '/product/$slug': typeof ProductSlugRoute
   '/driver/': typeof DriverIndexRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/customers/$email': typeof AdminCustomersEmailRoute
+  '/admin/fleet/places/$id': typeof AdminFleetPlacesIdRoute
+  '/admin/fleet/vans/$id': typeof AdminFleetVansIdRoute
+  '/admin/orders/$id': typeof AdminOrdersIdRoute
+  '/admin/products/$slug': typeof AdminProductsSlugRoute
+  '/admin/staff/$email': typeof AdminStaffEmailRoute
   '/driver/route/$id': typeof DriverRouteIdRoute
+  '/admin/customers/': typeof AdminCustomersIndexRoute
+  '/admin/fleet/': typeof AdminFleetIndexRoute
+  '/admin/orders/': typeof AdminOrdersIndexRoute
+  '/admin/products/': typeof AdminProductsIndexRoute
+  '/admin/staff/': typeof AdminStaffIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
-    | '/cart'
-    | '/contact'
-    | '/delivery'
     | '/driver'
-    | '/flowers'
-    | '/thanks'
     | '/admin/import'
-    | '/admin/orders'
-    | '/admin/products'
-    | '/admin/staff'
     | '/api/route-map'
     | '/api/stop-photo'
-    | '/api/stripe-webhook'
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
     | '/photos/$'
-    | '/product/$slug'
     | '/driver/'
+    | '/admin/'
+    | '/admin/customers/$email'
+    | '/admin/fleet/places/$id'
+    | '/admin/fleet/vans/$id'
+    | '/admin/orders/$id'
+    | '/admin/products/$slug'
+    | '/admin/staff/$email'
     | '/driver/route/$id'
+    | '/admin/customers/'
+    | '/admin/fleet/'
+    | '/admin/orders/'
+    | '/admin/products/'
+    | '/admin/staff/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
-    | '/cart'
-    | '/contact'
-    | '/delivery'
-    | '/flowers'
-    | '/thanks'
     | '/admin/import'
-    | '/admin/orders'
-    | '/admin/products'
-    | '/admin/staff'
     | '/api/route-map'
     | '/api/stop-photo'
-    | '/api/stripe-webhook'
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
     | '/photos/$'
-    | '/product/$slug'
     | '/driver'
+    | '/admin'
+    | '/admin/customers/$email'
+    | '/admin/fleet/places/$id'
+    | '/admin/fleet/vans/$id'
+    | '/admin/orders/$id'
+    | '/admin/products/$slug'
+    | '/admin/staff/$email'
     | '/driver/route/$id'
+    | '/admin/customers'
+    | '/admin/fleet'
+    | '/admin/orders'
+    | '/admin/products'
+    | '/admin/staff'
   id:
     | '__root__'
     | '/'
     | '/admin'
-    | '/cart'
-    | '/contact'
-    | '/delivery'
     | '/driver'
-    | '/flowers'
-    | '/thanks'
     | '/admin/import'
-    | '/admin/orders'
-    | '/admin/products'
-    | '/admin/staff'
     | '/api/route-map'
     | '/api/stop-photo'
-    | '/api/stripe-webhook'
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
     | '/photos/$'
-    | '/product/$slug'
     | '/driver/'
+    | '/admin/'
+    | '/admin/customers/$email'
+    | '/admin/fleet/places/$id'
+    | '/admin/fleet/vans/$id'
+    | '/admin/orders/$id'
+    | '/admin/products/$slug'
+    | '/admin/staff/$email'
     | '/driver/route/$id'
+    | '/admin/customers/'
+    | '/admin/fleet/'
+    | '/admin/orders/'
+    | '/admin/products/'
+    | '/admin/staff/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
-  CartRoute: typeof CartRoute
-  ContactRoute: typeof ContactRoute
-  DeliveryRoute: typeof DeliveryRoute
   DriverRoute: typeof DriverRouteWithChildren
-  FlowersRoute: typeof FlowersRoute
-  ThanksRoute: typeof ThanksRoute
   ApiRouteMapRoute: typeof ApiRouteMapRoute
   ApiStopPhotoRoute: typeof ApiStopPhotoRoute
-  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLogoutRoute: typeof AuthLogoutRoute
   PhotosSplatRoute: typeof PhotosSplatRoute
-  ProductSlugRoute: typeof ProductSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -324,27 +339,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cart': {
-      id: '/cart'
-      path: '/cart'
-      fullPath: '/cart'
-      preLoaderRoute: typeof CartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/delivery': {
-      id: '/delivery'
-      path: '/delivery'
-      fullPath: '/delivery'
-      preLoaderRoute: typeof DeliveryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/driver': {
       id: '/driver'
       path: '/driver'
@@ -352,46 +346,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DriverRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/flowers': {
-      id: '/flowers'
-      path: '/flowers'
-      fullPath: '/flowers'
-      preLoaderRoute: typeof FlowersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/thanks': {
-      id: '/thanks'
-      path: '/thanks'
-      fullPath: '/thanks'
-      preLoaderRoute: typeof ThanksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin/import': {
       id: '/admin/import'
       path: '/import'
       fullPath: '/admin/import'
       preLoaderRoute: typeof AdminImportRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/orders': {
-      id: '/admin/orders'
-      path: '/orders'
-      fullPath: '/admin/orders'
-      preLoaderRoute: typeof AdminOrdersRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/products': {
-      id: '/admin/products'
-      path: '/products'
-      fullPath: '/admin/products'
-      preLoaderRoute: typeof AdminProductsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/staff': {
-      id: '/admin/staff'
-      path: '/staff'
-      fullPath: '/admin/staff'
-      preLoaderRoute: typeof AdminStaffRouteImport
       parentRoute: typeof AdminRoute
     }
     '/api/route-map': {
@@ -406,13 +365,6 @@ declare module '@tanstack/react-router' {
       path: '/api/stop-photo'
       fullPath: '/api/stop-photo'
       preLoaderRoute: typeof ApiStopPhotoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/stripe-webhook': {
-      id: '/api/stripe-webhook'
-      path: '/api/stripe-webhook'
-      fullPath: '/api/stripe-webhook'
-      preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
@@ -436,13 +388,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/driver/': {
-      id: '/driver/'
-      path: '/'
-      fullPath: '/driver/'
-      preLoaderRoute: typeof DriverIndexRouteImport
-      parentRoute: typeof DriverRoute
-    }
     '/photos/$': {
       id: '/photos/$'
       path: '/photos/$'
@@ -450,12 +395,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PhotosSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/product/$slug': {
-      id: '/product/$slug'
-      path: '/product/$slug'
-      fullPath: '/product/$slug'
-      preLoaderRoute: typeof ProductSlugRouteImport
-      parentRoute: typeof rootRouteImport
+    '/driver/': {
+      id: '/driver/'
+      path: '/'
+      fullPath: '/driver/'
+      preLoaderRoute: typeof DriverIndexRouteImport
+      parentRoute: typeof DriverRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/customers/$email': {
+      id: '/admin/customers/$email'
+      path: '/customers/$email'
+      fullPath: '/admin/customers/$email'
+      preLoaderRoute: typeof AdminCustomersEmailRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fleet/places/$id': {
+      id: '/admin/fleet/places/$id'
+      path: '/fleet/places/$id'
+      fullPath: '/admin/fleet/places/$id'
+      preLoaderRoute: typeof AdminFleetPlacesIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fleet/vans/$id': {
+      id: '/admin/fleet/vans/$id'
+      path: '/fleet/vans/$id'
+      fullPath: '/admin/fleet/vans/$id'
+      preLoaderRoute: typeof AdminFleetVansIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/orders/$id': {
+      id: '/admin/orders/$id'
+      path: '/orders/$id'
+      fullPath: '/admin/orders/$id'
+      preLoaderRoute: typeof AdminOrdersIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/products/$slug': {
+      id: '/admin/products/$slug'
+      path: '/products/$slug'
+      fullPath: '/admin/products/$slug'
+      preLoaderRoute: typeof AdminProductsSlugRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/staff/$email': {
+      id: '/admin/staff/$email'
+      path: '/staff/$email'
+      fullPath: '/admin/staff/$email'
+      preLoaderRoute: typeof AdminStaffEmailRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/driver/route/$id': {
       id: '/driver/route/$id'
@@ -464,21 +458,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DriverRouteIdRouteImport
       parentRoute: typeof DriverRoute
     }
+    '/admin/customers/': {
+      id: '/admin/customers/'
+      path: '/customers/'
+      fullPath: '/admin/customers/'
+      preLoaderRoute: typeof AdminCustomersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fleet/': {
+      id: '/admin/fleet/'
+      path: '/fleet/'
+      fullPath: '/admin/fleet/'
+      preLoaderRoute: typeof AdminFleetIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/orders/': {
+      id: '/admin/orders/'
+      path: '/orders/'
+      fullPath: '/admin/orders/'
+      preLoaderRoute: typeof AdminOrdersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/products/': {
+      id: '/admin/products/'
+      path: '/products/'
+      fullPath: '/admin/products/'
+      preLoaderRoute: typeof AdminProductsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/staff/': {
+      id: '/admin/staff/'
+      path: '/staff/'
+      fullPath: '/admin/staff/'
+      preLoaderRoute: typeof AdminStaffIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
 interface AdminRouteChildren {
   AdminImportRoute: typeof AdminImportRoute
-  AdminOrdersRoute: typeof AdminOrdersRoute
-  AdminProductsRoute: typeof AdminProductsRoute
-  AdminStaffRoute: typeof AdminStaffRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminCustomersEmailRoute: typeof AdminCustomersEmailRoute
+  AdminFleetPlacesIdRoute: typeof AdminFleetPlacesIdRoute
+  AdminFleetVansIdRoute: typeof AdminFleetVansIdRoute
+  AdminOrdersIdRoute: typeof AdminOrdersIdRoute
+  AdminProductsSlugRoute: typeof AdminProductsSlugRoute
+  AdminStaffEmailRoute: typeof AdminStaffEmailRoute
+  AdminCustomersIndexRoute: typeof AdminCustomersIndexRoute
+  AdminFleetIndexRoute: typeof AdminFleetIndexRoute
+  AdminOrdersIndexRoute: typeof AdminOrdersIndexRoute
+  AdminProductsIndexRoute: typeof AdminProductsIndexRoute
+  AdminStaffIndexRoute: typeof AdminStaffIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminImportRoute: AdminImportRoute,
-  AdminOrdersRoute: AdminOrdersRoute,
-  AdminProductsRoute: AdminProductsRoute,
-  AdminStaffRoute: AdminStaffRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminCustomersEmailRoute: AdminCustomersEmailRoute,
+  AdminFleetPlacesIdRoute: AdminFleetPlacesIdRoute,
+  AdminFleetVansIdRoute: AdminFleetVansIdRoute,
+  AdminOrdersIdRoute: AdminOrdersIdRoute,
+  AdminProductsSlugRoute: AdminProductsSlugRoute,
+  AdminStaffEmailRoute: AdminStaffEmailRoute,
+  AdminCustomersIndexRoute: AdminCustomersIndexRoute,
+  AdminFleetIndexRoute: AdminFleetIndexRoute,
+  AdminOrdersIndexRoute: AdminOrdersIndexRoute,
+  AdminProductsIndexRoute: AdminProductsIndexRoute,
+  AdminStaffIndexRoute: AdminStaffIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -493,26 +540,18 @@ const DriverRouteChildren: DriverRouteChildren = {
   DriverRouteIdRoute: DriverRouteIdRoute,
 }
 
-const DriverRouteWithChildren =
-  DriverRoute._addFileChildren(DriverRouteChildren)
+const DriverRouteWithChildren = DriverRoute._addFileChildren(DriverRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
-  CartRoute: CartRoute,
-  ContactRoute: ContactRoute,
-  DeliveryRoute: DeliveryRoute,
   DriverRoute: DriverRouteWithChildren,
-  FlowersRoute: FlowersRoute,
-  ThanksRoute: ThanksRoute,
   ApiRouteMapRoute: ApiRouteMapRoute,
   ApiStopPhotoRoute: ApiStopPhotoRoute,
-  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLogoutRoute: AuthLogoutRoute,
   PhotosSplatRoute: PhotosSplatRoute,
-  ProductSlugRoute: ProductSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

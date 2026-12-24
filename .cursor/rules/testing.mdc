@@ -12,12 +12,12 @@ Unit: Vitest. E2E: Playwright (not yet set up) against `vite preview`.
 Colocate unit tests in a `tests/` folder next to the module — same hierarchy as `hooks/` / `views/` / `models/`. Never `foo.test.ts` beside `foo.ts`.
 
 ```text
-domain/basket/basket-total.ts
-domain/basket/tests/basket-total.test.ts
+domain/route/day-plan.ts
+domain/route/tests/day-plan.test.ts
 
-features/basket-manage/tests/basket-store.test.ts
+features/route-planner/tests/route-planner.test.ts
 ```
 
-Test real behaviour: order status values, basket totals, checkout payload shape.
+Test real behaviour: order status values, route order, timeline totals, drivers' hours checks, manual order pricing.
 
 One smoke test per module is fine. Do not delete for being minimal.

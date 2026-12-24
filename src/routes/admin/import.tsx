@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 import { importOrdersCsv } from '~/data/Order/order-actions';
-import { pounds } from '~/features/format';
+import { demoSampleCsv } from '~/demo/demo-seed';
+import { IS_DEMO } from '~/features/demo-mode/is-demo';
+import { pounds, todayIso } from '~/features/format';
 
 export const Route = createFileRoute('/admin/import')({ component: Import });
 
@@ -27,7 +29,8 @@ function Import() {
       </p>
       <input type="file" accept=".csv,text/csv" aria-label="CSV file" className="mt-6 block min-h-10" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setCsv(await f.text()); setResult(null); setDone(null); } }} />
       <textarea value={csv} onChange={(e) => { setCsv(e.target.value); setResult(null); }} rows={8} aria-label="CSV text" placeholder="…or paste CSV here" className="mt-4 w-full rounded border border-border bg-white p-3 font-mono text-xs" />
-      <div className="mt-4 flex gap-3">
+      <div className="mt-4 flex flex-wrap gap-3">
+        {IS_DEMO && <button onClick={() => { setCsv(demoSampleCsv(todayIso())); setResult(null); setDone(null); }} className="min-h-11 rounded-full border border-brass px-6 text-sm">Use sample test CSV</button>}
         <button disabled={!csv} onClick={() => void run(false)} className="min-h-11 rounded-full border border-brass px-6 text-sm disabled:opacity-40">Preview</button>
         <button disabled={!csv || !result || result.errors.length > 0 && result.total === 0} onClick={() => void run(true)} className="min-h-11 rounded-full bg-primary px-6 text-sm text-primary-foreground disabled:opacity-40">Import valid rows</button>
       </div>

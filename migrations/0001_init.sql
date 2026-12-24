@@ -32,7 +32,7 @@ CREATE INDEX product_variants_product ON product_variants (product_slug);
 
 CREATE TABLE orders (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  source TEXT NOT NULL CHECK (source IN ('stripe', 'csv')),
+  source TEXT NOT NULL CHECK (source IN ('csv', 'manual')),
   external_ref TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('PAID', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED', 'REFUNDED')),
   customer_email TEXT NOT NULL,

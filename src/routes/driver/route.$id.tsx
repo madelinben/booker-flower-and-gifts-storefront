@@ -6,12 +6,32 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchRoute, finishStop, optimiseRoute, saveRouteLayout } from '~/data/Route/route-actions';
 import type { RouteDetail, Stop } from '~/data/Route/route-dal';
 import { assignSections, type RouteItem } from '~/domain/route/route-planner';
-import { directionsUrl } from '~/services/maps/google-maps';
+import { IS_DEMO } from '~/features/demo-mode/is-demo';
+import { RoutePlanner } from '~/features/route-planner/RoutePlanner/RoutePlanner';
+import { RouteWizard } from '~/features/route-planner/RouteWizard/RouteWizard';
+import { WIZARD_STEPS } from '~/domain/route/route-wizard';
+import { z } from 'zod';
+import { googleMapsDirections } from '~/utilities/map-links';
+
+/** `step`: where the driver is in the step-by-step view. `view=planner`: everything on one page instead. */
+const search = z.object({ step: z.enum(WIZARD_STEPS).optional(), view: z.literal('planner').optional() });
 
 export const Route = createFileRoute('/driver/route/$id')({
-  loader: ({ params }) => fetchRoute({ data: { id: Number(params.id) } }),
-  component: RoutePage,
+  validateSearch: search,
+  // The demo plans routes in the browser (fleet planner), so it skips the Worker loader.
+  loader: ({ params }) => (IS_DEMO ? null : fetchRoute({ data: { id: Number(params.id) } })),
+  component: RouteScreen,
 });
+
+function RouteScreen() {
+  const route = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const { step, view } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  if (!IS_DEMO && route) return <RoutePage route={route} />;
+  if (view === 'planner') return <RoutePlanner routeId={Number(id)} />;
+  return <RouteWizard routeId={Number(id)} step={step} onStep={(to) => void navigate({ search: { step: to } })} />;
+}
 
 type Row = { key: string; item: RouteItem };
 const toRows = (stops: Stop[]): Row[] => {
@@ -24,8 +44,7 @@ const toRows = (stops: Stop[]): Row[] => {
   return rows;
 };
 
-function RoutePage() {
-  const route = Route.useLoaderData();
+function RoutePage({ route }: { route: RouteDetail }) {
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>(() => toRows(route.stops));
   useEffect(() => setRows(toRows(route.stops)), [route]);
@@ -78,7 +97,7 @@ function RoutePage() {
           if (!pts.length) return null;
           const origin = n === 1 ? { lat: route.startLat, lng: route.startLng } : pts[0];
           const dest = n === sectionCount ? { lat: route.endLat, lng: route.endLng } : pts[pts.length - 1];
-          return <li key={n}><a href={directionsUrl(origin, pts, dest)} target="_blank" rel="noreferrer" className="inline-block min-h-11 content-center rounded-full bg-primary px-6 text-sm text-primary-foreground">Open section {n} in Google Maps</a></li>;
+          return <li key={n}><a href={googleMapsDirections(origin, pts, dest).url} target="_blank" rel="noreferrer" className="inline-block min-h-11 content-center rounded-full bg-primary px-6 text-sm text-primary-foreground">Open section {n} in Google Maps</a></li>;
         })}
       </ul>
     </section>

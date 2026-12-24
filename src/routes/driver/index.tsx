@@ -2,15 +2,22 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { fetchDepot, fetchLoadableOrders, fetchMyRoutes, startRoute } from '~/data/Route/route-actions';
 import { SLOT_LABEL } from '~/domain/delivery/delivery-rules';
+import { IS_DEMO } from '~/features/demo-mode/is-demo';
 import { todayIso } from '~/features/format';
+import { DayBoard } from '~/features/route-planner/DayBoard/DayBoard';
 
 export const Route = createFileRoute('/driver/')({
-  loader: async () => ({ routes: await fetchMyRoutes(), depot: await fetchDepot() }),
-  component: DriverHome,
+  // The demo keeps vans and plans in the browser, so it skips the Worker loaders.
+  loader: async () => (IS_DEMO ? null : { routes: await fetchMyRoutes(), depot: await fetchDepot() }),
+  component: DriverPage,
 });
 
-function DriverHome() {
-  const { routes, depot } = Route.useLoaderData();
+function DriverPage() {
+  const data = Route.useLoaderData();
+  return IS_DEMO || !data ? <DayBoard /> : <DriverHome routes={data.routes} depot={data.depot} />;
+}
+
+function DriverHome({ routes, depot }: { routes: Awaited<ReturnType<typeof fetchMyRoutes>>; depot: Awaited<ReturnType<typeof fetchDepot>> }) {
   const navigate = useNavigate();
   const [date, setDate] = useState(todayIso());
   const [orders, setOrders] = useState<Awaited<ReturnType<typeof fetchLoadableOrders>> | null>(null);

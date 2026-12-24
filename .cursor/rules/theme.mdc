@@ -9,16 +9,20 @@ alwaysApply: false
 
 Tokens live in `src/styles/global.css` (Tailwind v4, no config file). Use token classes (`bg-background`, `text-primary`, `border-brass`), never raw hex in components.
 
+Look: brutalist boxes in primary colours. White boxes, black 2px rules, square corners, hard offset shadows; blocky, business-like and readable at a glance. Square corners and 2px rules are enforced globally in `global.css`.
+
 | Token | Value | Use |
 |---|---|---|
-| `--background` | `#fbf7f2` cream | page |
-| `--foreground` / `--primary` | `#1f2f27` / `#1f3a2e` botanical green | text, primary buttons, footer |
-| `--accent` | `#b3202a` ladybird / awning red | CTAs, spots, focus ring |
-| `--blush` / `--rose` | `#f3dcd6` / `#c9707a` | petal washes, emphasis italics |
-| `--sage` | `#cfd9c8` | secondary text on green, done states |
-| `--brass` | `#b8935a` | hairlines, borders |
+| `--background` | `#ffffff` white | page, boxes |
+| `--foreground` / `--border` / `--brass` | `#0a0a0a` black | text, rules, hard shadows |
+| `--primary` | `#1d3fe0` blue | primary buttons, footer, READY |
+| `--accent` | `#e1251b` red | CTAs, ladybird, FAILED, focus ring |
+| `--blush` / `--sage` | `#ffd400` yellow | highlight blocks, PREPARING, done stops |
+| `--rose` | `#e1251b` red | emphasis |
 
-Type: Cormorant Garamond (display; italic for emphasis) and Jost (body), both variable, self-hosted via `@fontsource-variable`. Headings are display, never uppercase-heavy.
+Order statuses always use one colour block each (`features/order-dashboard/order-status-tone.ts`).
+
+Type: Jost (variable, self-hosted) for everything; headings weight 800, never italic.
 
 Motif: the **ladybird** (`src/components/Ladybird.tsx`, `public/favicon.svg`) is the logo mark; red spots echo the shop's red-spotted awning (`.awning` strip). Use it sparingly: header, footer, one hero perch, section divider, driver portal.
 

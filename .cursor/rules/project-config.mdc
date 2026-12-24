@@ -12,8 +12,7 @@ alwaysApply: true
 | Data | D1 binding `DB`, R2 binding `PHOTOS` |
 | Styling | Tailwind v4 (CSS-first tokens in `src/styles/global.css`), self-hosted `@fontsource` fonts |
 | Auth | Google OIDC (PKCE) → signed 8h session cookie; roles in D1 `staff` |
-| Payments | Stripe Checkout over `fetch`; webhook `/api/stripe-webhook` |
-| Maps | Google Geocoding + Static Maps (server-side key); route order by `domain/route/route-planner.ts` |
+| Maps | Google Geocoding, Static Maps and Routes `computeRouteMatrix` (server-side key; matrix capped at 25 points, falls back to straight-line); demo map is OpenStreetMap tiles (`OsmMap`, attribution shown, light use only); route order by `domain/route/route-planner.ts`; drivers' hours by `domain/route/driver-hours.ts` |
 | Email | Resend over `fetch` |
 
 Secrets live in `.dev.vars` locally (git-ignored; template `.dev.vars.example`) and Worker secrets in production. Never read or print them.

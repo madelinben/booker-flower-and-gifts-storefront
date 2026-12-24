@@ -2,14 +2,29 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { getOrder, listOrders, setOrderCoordinates, updateOrderStatus } from '~/data/Order/order-dal';
 import { completeStop, createRoute, getRoute, getStop, listRoutes, saveLayout } from '~/data/Route/route-dal';
-import { planRoute, splitEvenly, type RouteItem } from '~/domain/route/route-planner';
+import { replanLayout } from '~/domain/route/replan-route';
+import { planByCost, straightLineCost, type Point, type RouteItem } from '~/domain/route/route-planner';
 import { requireStaff } from '~/services/auth/current-staff';
 import { requireSetting } from '~/services/environment/require-setting';
 import { getServerEnvironment } from '~/services/environment/server-environment';
-import { geocode } from '~/services/maps/google-maps';
+import { fetchRouteMatrix, geocode } from '~/services/maps/google-maps';
 import { notifyCustomer } from '~/services/notifications/notify-customer';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/**
+ * Stop order by road drive time (Google Routes matrix), falling back to straight-line distance.
+ * shortcut: the matrix is billed per element (n^2), so vans over MATRIX_MAX_POINTS points use straight-line. Upgrade path:
+ * Google Route Optimization, or a matrix per sub-route.
+ */
+const MATRIX_MAX_POINTS = 25;
+async function planByDriveTime(start: Point, stops: Point[], end: Point, apiKey: string): Promise<number[]> {
+  const points = [start, ...stops, end];
+  const fallback = straightLineCost(start, stops, end);
+  if (points.length > MATRIX_MAX_POINTS) return planByCost(fallback);
+  const matrix = await fetchRouteMatrix(points, apiKey);
+  return planByCost(matrix.map((row, i) => row.map((cell, j) => cell?.seconds ?? fallback[i][j] * 120)));
+}
 
 /** Driver or admin; drivers are limited to their own routes. */
 async function ownRoute(routeId: number) {
@@ -61,7 +76,7 @@ export const startRoute = createServerFn({ method: 'POST' })
     if (failed.length) return { error: `Could not locate: ${failed.join(', ')}. Fix the addresses in admin and retry.` } as const;
 
     const located = orders.filter((o): o is NonNullable<typeof o> => !!o);
-    const order = planRoute(data.start, located.map((o) => ({ lat: o.lat!, lng: o.lng! })), data.end);
+    const order = await planByDriveTime(data.start, located.map((o) => ({ lat: o.lat!, lng: o.lng! })), data.end, key);
     const routeId = await createRoute(env.DB, { driverEmail: staff.email, routeDate: data.date, startLabel: data.start.label, startLat: data.start.lat, startLng: data.start.lng, endLabel: data.end.label, endLat: data.end.lat, endLng: data.end.lng }, order.map((i) => located[i].id));
     for (const o of located) {
       if (await updateOrderStatus(env.DB, o.id, 'READY', 'OUT_FOR_DELIVERY')) await notifyCustomer(env, { ...o, status: 'OUT_FOR_DELIVERY' }, 'OUT_FOR_DELIVERY');
@@ -88,15 +103,7 @@ export const optimiseRoute = createServerFn({ method: 'POST' })
   .validator(z.object({ routeId: z.number().int(), sections: z.number().int().min(1).max(10) }))
   .handler(async ({ data }) => {
     const { env, route } = await ownRoute(data.routeId);
-    const done = route.stops.filter((s) => s.status !== 'PENDING');
-    const pending = route.stops.filter((s) => s.status === 'PENDING' && s.lat !== null && s.lng !== null);
-    const start = done.length ? { lat: done[done.length - 1].lat ?? route.startLat, lng: done[done.length - 1].lng ?? route.startLng } : { lat: route.startLat, lng: route.startLng };
-    const order = planRoute(start, pending.map((s) => ({ lat: s.lat!, lng: s.lng! })), { lat: route.endLat, lng: route.endLng }).map((i) => pending[i]);
-    const items: RouteItem[] = done.map((s) => ({ type: 'stop', id: s.id }));
-    splitEvenly(order, data.sections).forEach((chunk, i) => {
-      if (i > 0) items.push({ type: 'break' });
-      chunk.forEach((s) => items.push({ type: 'stop', id: s.id }));
-    });
+    const items = replanLayout({ lat: route.startLat, lng: route.startLng }, { lat: route.endLat, lng: route.endLng }, route.stops, data.sections);
     await saveLayout(env.DB, data.routeId, items);
     return { ok: true };
   });
