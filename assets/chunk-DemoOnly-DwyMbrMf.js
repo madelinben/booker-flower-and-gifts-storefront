@@ -1,0 +1,1 @@
+import{t as e}from"./chunk-jsx-runtime-BkSabwWG.js";e();function t({title:e,children:t}){return t}export{t};
